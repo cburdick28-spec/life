@@ -2,6 +2,7 @@
 // The choice popup for the first queued event.
 import { useEffect, useMemo } from "react";
 import { currentEvent, eventText, visibleChoices } from "@/engine/events";
+import { fillText } from "@/engine/core";
 import type { GameState } from "@/engine/types";
 import { Avatar, Modal } from "@/components/ui";
 
@@ -63,7 +64,7 @@ export default function EventModal({ s, onChoose, onFate }: { s: GameState; onCh
             className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left font-semibold transition hover:bg-white/10 active:scale-[0.99]"
           >
             <span className="text-xl">{choice.emoji ?? "👉"}</span>
-            <span className="flex-1">{choice.label}</span>
+            <span className="flex-1">{fillText(choice.label, ctx)}</span>
             <span className="hidden text-xs text-white/30 sm:inline">{i + 1}</span>
           </button>
         ))}

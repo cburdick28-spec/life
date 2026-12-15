@@ -175,7 +175,9 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   const oldP = old.player;
   const siblingsAlive = peopleByRole(old, ["son", "daughter"]).filter((c) => c.id !== heirId);
   const estate = Math.max(0, oldP.money);
-  const willHeir = oldP.flags.willHeir as string | undefined;
+  // a will naming a child who has since died (or vanished) is void → split evenly
+  const named = oldP.flags.willHeir as string | undefined;
+  const willHeir = named && old.people[named]?.alive ? named : undefined;
   const tax = 0.1;
   const heirShare =
     willHeir === heirId ? estate * (1 - tax) : willHeir && willHeir !== heirId ? 0 : (estate * (1 - tax)) / (siblingsAlive.length + 1);
@@ -272,6 +274,10 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
       case "pet":
         if (p.alive) add(p, "pet");
         break;
+      case "tenant":
+        // tenants come with the houses they rent
+        if (p.alive && (!willHeir || willHeir === heirId)) add(p, "tenant");
+        break;
       default:
         // heir keeps their own spouse if the old game tracked one
         if (p.meta.spouseOf === heirId) add(p, "spouse");
@@ -301,6 +307,8 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   if (!willHeir || willHeir === heirId) {
     s.assets = old.assets.map((a) => ({ ...a, meta: { ...a.meta }, rental: a.rental ? { ...a.rental } : undefined, mortgage: a.mortgage ? { ...a.mortgage } : undefined }));
     s.holdings = old.holdings.map((h) => ({ ...h }));
+    // the private museum & its collection pass down too
+    for (const [k, v] of Object.entries(oldP.flags)) if (k.startsWith("museum")) s.player.flags[k] = v;
   }
 
   s.log = [{ age: player.age, year: s.year, entries: [] }];

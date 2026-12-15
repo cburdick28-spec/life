@@ -18,7 +18,7 @@ import FertilityPanel from "@/components/relationships/FertilityPanel";
 import LovePanel from "@/components/relationships/LovePanel";
 import PetsPanel from "@/components/relationships/PetsPanel";
 import type { GameState } from "@/engine/types";
-import { Row, Section, Sheet, type PanelProps } from "@/components/ui";
+import { ActionList, Row, Section, Sheet, type PanelProps } from "@/components/ui";
 
 export interface Category {
   id: string;
@@ -31,6 +31,10 @@ export interface Category {
 }
 
 const free = (s: GameState) => !s.player.prison;
+
+function Bank(props: PanelProps) {
+  return <ActionList {...props} group="bank" title="Banking & quick money moves" />;
+}
 
 export const CATEGORIES: Category[] = [
   { id: "prison", label: "Prison Life", emoji: "⛓️", blurb: "Survive, scheme, or break out", when: (s) => !!s.player.prison, Comp: PrisonPanel },
@@ -45,6 +49,7 @@ export const CATEGORIES: Category[] = [
   { id: "lottery", label: "Lottery", emoji: "🎟️", blurb: "Long shots", minAge: 18, when: free, Comp: Lottery },
   { id: "travel", label: "Travel", emoji: "✈️", blurb: "Vacations & moving abroad", minAge: 18, when: free, Comp: Travel },
   { id: "looks", label: "Looks", emoji: "💇", blurb: "Salon, makeovers, plastic surgery", minAge: 12, when: free, Comp: Looks },
+  { id: "bank", label: "Bank", emoji: "🏦", blurb: "Loans, donations, quick investing", minAge: 10, when: free, Comp: Bank },
   { id: "licenses", label: "Licenses", emoji: "🪪", blurb: "Driver's, pilot, boating", minAge: 16, when: free, Comp: Licenses },
   { id: "crime", label: "Crime", emoji: "🦹", blurb: "Shoplift, burgle, heist", minAge: 10, when: free, Comp: CrimePanel },
   { id: "underworld", label: "Underworld", emoji: "🕴️", blurb: "Crime families & hitmen", minAge: 18, when: free, Comp: Underworld },

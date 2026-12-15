@@ -117,7 +117,7 @@ export const siblings = (s: GameState) => peopleByRole(s, ["brother", "sister"])
 export const children = (s: GameState) => peopleByRole(s, ["son", "daughter"]);
 export const partner = (s: GameState): Person | undefined => peopleByRole(s, ROMANTIC_ROLES)[0];
 export const spouse = (s: GameState): Person | undefined => peopleByRole(s, "spouse")[0];
-export const friends = (s: GameState) => peopleByRole(s, ["friend", "bestfriend"]);
+export const friends = (s: GameState) => peopleByRole(s, ["friend", "bestfriend"]).filter((p) => !p.meta.inlaw && !p.meta.drifted);
 export const pets = (s: GameState) => peopleByRole(s, "pet");
 export const isFamily = (p: Person) => FAMILY_ROLES.includes(p.role);
 
@@ -159,6 +159,7 @@ export function pickNpc(s: GameState, sel: NpcPick): Person | undefined {
       break;
     default:
       pool = peopleByRole(s, sel);
+      if (sel === "friend") pool = pool.filter((p) => !p.meta.inlaw && !p.meta.drifted);
   }
   if (!pool.length) return undefined;
   return pick(s, pool);
@@ -204,7 +205,9 @@ export function fillText(text: string, ctx: Ctx): string {
       : {}),
     ...vars,
   };
-  return text.replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k]) : m));
+  const fill = (t: string) => t.replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k]) : m));
+  // two passes so templates inside custom vars (e.g. a {rumor} that mentions {npc}) also resolve
+  return fill(fill(text));
 }
 
 export function ctxOf(s: GameState, npc?: Person, vars: Record<string, string | number> = {}): Ctx {
@@ -347,7 +350,9 @@ export function netWorth(s: GameState): number {
     const st = s.market.find((m) => m.symbol === h.symbol);
     return a + (st ? st.price * h.shares : 0);
   }, 0);
-  return Math.round(s.player.money + assets + stocks - s.player.education.studentLoans);
+  const loan = Math.max(0, Number(s.player.flags.loanBalance) || 0);
+  const total = s.player.money + assets + stocks - s.player.education.studentLoans - loan;
+  return Number.isFinite(total) ? Math.round(total) : 0;
 }
 
 /**
