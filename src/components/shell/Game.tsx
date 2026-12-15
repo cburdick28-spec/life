@@ -11,6 +11,7 @@ import CareerPanel from "@/components/panels/CareerPanel";
 import RelationshipsPanel from "@/components/panels/RelationshipsPanel";
 import { useIsDesktop } from "@/components/ui";
 import Achievements from "./Achievements";
+import Challenges from "./Challenges";
 import ActionsPane from "./ActionsPane";
 import BottomNav, { AgeButton } from "./BottomNav";
 import CreatorMode from "./CreatorMode";
@@ -84,7 +85,7 @@ export default function Game() {
     );
   }
 
-  if (!state) return <NewLife onStart={g.startLife} />;
+  if (!state) return <NewLife onStart={g.startLife} onChallenge={g.startChallenge} />;
 
   const close = () => g.setOverlay(null);
   const panelProps = { s: state, act: g.act, close };
@@ -98,11 +99,12 @@ export default function Game() {
       {!desktop && overlay === "assets" && <AssetsPanel {...panelProps} />}
       {!desktop && overlay === "people" && <RelationshipsPanel {...panelProps} />}
       {!desktop && overlay === "activities" && <ActivitiesPanel {...panelProps} />}
-      {overlay === "menu" && <Menu s={state} onClose={close} onOpen={g.setOverlay} />}
+      {overlay === "menu" && <Menu s={state} onClose={close} onOpen={g.setOverlay} act={g.act} />}
       {overlay === "creator" && <CreatorMode {...panelProps} />}
       {overlay === "rewind" && <Rewind s={state} snaps={g.snaps} onClose={close} onRewind={g.rewindTo} />}
       {overlay === "legacy" && <Legacy s={state} onClose={close} />}
       {overlay === "achievements" && <Achievements s={state} onClose={close} />}
+      {overlay === "challenges" && <Challenges s={state} onClose={close} onStart={g.startChallenge} />}
       {overlay === "settings" && <Settings {...panelProps} onImport={(s) => g.replace(s, true)} onReset={g.reset} />}
       {showEvent && <EventModal s={state} onChoose={g.choose} onFate={g.fate} />}
       {showNotice && <NoticeModal s={state} onDismiss={g.dismissNotice} />}

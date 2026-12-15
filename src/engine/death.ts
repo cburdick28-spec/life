@@ -164,6 +164,7 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   s.achievements = [...old.achievements];
   s.market = old.market.map((m) => ({ ...m, history: [...m.history] }));
   s.godMode = old.godMode;
+  if (old.challenge) s.challenge = { ...old.challenge, done: [...old.challenge.done] };
   s.legacy = {
     familyName: old.legacy.familyName,
     generation: old.legacy.generation + 1,

@@ -6,6 +6,7 @@ import { fmtMoney } from "@/engine/core";
 import type { Gender, HiddenKey, Sexuality, StatKey } from "@/engine/types";
 import { COUNTRIES, countryById } from "@/engine/world";
 import { loadHall, type HallEntry } from "@/lib/save";
+import { challengeForWeek, weekIndex } from "@/content/challenges";
 import { Btn, Pill, Section, Tabs, cx } from "@/components/ui";
 
 const STATS: { key: StatKey; label: string; emoji: string }[] = [
@@ -34,7 +35,9 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
   );
 }
 
-export default function NewLife({ onStart }: { onStart: (opts: NewLifeOptions, sealed: boolean) => void }) {
+export default function NewLife({ onStart, onChallenge }: { onStart: (opts: NewLifeOptions, sealed: boolean) => void; onChallenge: (id: string, week: number) => void }) {
+  const [week] = useState(() => weekIndex(new Date()));
+  const weekly = challengeForWeek(week);
   const [mode, setMode] = useState<"random" | "custom">("random");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -185,6 +188,19 @@ export default function NewLife({ onStart }: { onStart: (opts: NewLifeOptions, s
       <Btn full onClick={start}>
         Start life →
       </Btn>
+
+      <button
+        onClick={() => onChallenge(weekly.id, week)}
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/10 px-4 py-3 text-left transition hover:bg-amber-400/15"
+      >
+        <span className="text-2xl">{weekly.emoji}</span>
+        <span className="flex-1">
+          <span className="block text-xs font-bold uppercase tracking-wider text-amber-300/80">Weekly challenge</span>
+          <span className="block font-semibold">{weekly.name}</span>
+          <span className="block text-xs text-white/50">{weekly.blurb} Same starting life for everyone this week.</span>
+        </span>
+        <span className="text-white/40">›</span>
+      </button>
 
       {hall.length ? (
         <div className="mt-8">

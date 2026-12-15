@@ -219,7 +219,7 @@ export function ageUp(s: GameState) {
   // 10. wrap-up
   checkAchievements(s);
   if (s.settings.autoResolve && p.alive) autoResolve(s);
-  if (currentYearLog(s).entries.length === 0) log(s, pickQuietLine(s));
+  if (currentYearLog(s).entries.length === 0 && s.queue.length === 0) log(s, pickQuietLine(s));
 }
 
 const QUIET = [

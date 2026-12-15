@@ -6,10 +6,11 @@ import type { NewLifeOptions } from "@/engine/create";
 import { autoResolve, currentEvent, resolveChoice, visibleChoices } from "@/engine/events";
 import { int } from "@/engine/rng";
 import type { GameState } from "@/engine/types";
-import { clearGame, loadGame, loadSnaps, makeSnapshot, restoreSnapshot, saveGame, saveSnaps, type Snapshot } from "./save";
+import { challengeById, seedForChallenge } from "@/content/challenges";
+import { clearGame, loadGame, loadSnaps, makeSnapshot, markChallengeComplete, restoreSnapshot, saveGame, saveSnaps, type Snapshot } from "./save";
 
 export type Tab = "life" | "career" | "people" | "assets" | "activities";
-export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | null;
+export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | "challenges" | null;
 
 interface Store {
   loaded: boolean;
@@ -23,6 +24,7 @@ interface Store {
   fate: () => void;
   dismissNotice: () => void;
   startLife: (opts: NewLifeOptions, sealed: boolean) => void;
+  startChallenge: (id: string, week: number) => void;
   tryAgain: () => void;
   canTryAgain: () => boolean;
   continueAs: (heirId: string) => void;
@@ -98,6 +100,14 @@ export const useGame = create<Store>((set, get) => ({
     saveGame(s);
   },
 
+  startChallenge: (id, week) => {
+    if (!challengeById(id)) return;
+    const s = createLife({ seed: seedForChallenge(id, week) });
+    s.challenge = { id, done: [], week };
+    set({ state: s, snaps: [], overlay: null });
+    saveGame(s);
+  },
+
   canTryAgain: () => {
     const s = get().state;
     if (!s) return false;
@@ -156,6 +166,11 @@ let snapTimer: ReturnType<typeof setTimeout> | undefined;
 if (typeof window !== "undefined") {
   useGame.subscribe((cur, prev) => {
     if (cur.state && cur.state !== prev.state) {
+      const ch = cur.state.challenge;
+      const def = ch ? challengeById(ch.id) : undefined;
+      if (ch && def && ch.done.length === def.tasks.length && !cur.state.player.flags.sealEdited) {
+        markChallengeComplete(`${ch.id}:${ch.week ?? ""}`);
+      }
       clearTimeout(saveTimer);
       const st = cur.state;
       saveTimer = setTimeout(() => saveGame(st), 250);

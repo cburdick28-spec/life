@@ -5,6 +5,7 @@ import "./systems"; // registers all yearly systems, actions
 import "../content"; // registers all events, achievements
 import { checkAchievements } from "./life";
 import { buildDeathSummary } from "./death";
+import { progressChallenge } from "../content/challenges";
 import type { GameState } from "./types";
 
 // Saves are plain JSON and the engine only mutates inside `step`, so we skip deep-freezing for speed.
@@ -38,6 +39,7 @@ export function step(state: GameState, fn: (s: GameState) => void): GameState {
 export function finalize(s: GameState) {
   if (!s.player.alive && !s.dead) s.dead = buildDeathSummary(s);
   if (s.player.alive) checkAchievements(s);
+  progressChallenge(s);
   // keep the notice stack small
   if (s.notices.length > 8) s.notices = s.notices.slice(-8);
 }

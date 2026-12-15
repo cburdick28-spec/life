@@ -3,7 +3,7 @@
 A browser life simulator in the BitLife genre. You press **Age**, a year passes, random things happen, you make choices, you die, and you keep going as your kid.
 **Everything BitLife sells is free and built in.** No ads, no paywalls, no lock icons, ever.
 
-Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4. Everything runs on the client, saves go to localStorage, and the game deploys to Vercel. No backend yet.
+Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4 + Zustand (UI store) + Immer (state updates) + seeded mulberry32 RNG. Everything runs on the client, saves go to localStorage, and the game deploys to Vercel. No backend yet.
 Owner: Connor (student). He creates the GitHub repos. Claude commits and pushes to `main`.
 
 > Also read `AGENTS.md` (Next.js 16 has breaking changes vs. training data; docs live in `node_modules/next/dist/docs/`).
@@ -34,24 +34,30 @@ Owner: Connor (student). He creates the GitHub repos. Claude commits and pushes 
 src/engine/            pure TS, no React. Testable headless.
   types.ts             ALL game types (GameState, Player, Person, EventDef, ActionDef, Effect...)
   rng.ts               seeded mulberry32; state stored in GameState.rng (never use Math.random in engine)
+  conditions.ts        declarative Conditions + JSON event-card compiler (moddable deck)
   core.ts              helpers: log, result, notify, addStat, addMoney, createPerson, peopleByRole, fillText, applyEffects, count/counter, netWorth, fmtMoney
   registry.ts          EVENTS / ACTIONS / YEARLY / ACHIEVEMENTS registries + register*() functions
   events.ts            yearly random event picking, queueEvent, resolveChoice, scheduled (consequence) events
   actions.ts           runAction / actionState (age limits, perYear limits, disabled reasons)
-  life.ts              ageUp() pipeline, NPC aging + mortality, death hooks, inheritance from relatives
-  death.ts             Badges (ribbons), death summary, continueAsHeir (generations)
+  life.ts              ageUp() 10-step pipeline, NPC aging + predetermined fates, death hooks, inheritance from relatives
+  death.ts             deathChance() Gompertz formula, Badges (ribbons), epitaphs, death summary, continueAsHeir
   create.ts            createLife (random/custom/royal), family generation
-  game.ts              UI facade: step(state, fn) = clone → mutate → finalize. Imports systems + content.
+  game.ts              UI facade: step(state, fn) = Immer draft → mutate → finalize. Imports systems + content.
   world.ts             countries, cities, name pools
   systems/*.ts         one file per domain; registers yearly systems + actions on import (systems/index.ts imports all)
 src/content/           data packs that register events/achievements (content/index.ts imports all)
-src/components/        React UI. ui.tsx = shared kit (Sheet, Row, Btn, Bar, Pill, Money, Tabs, ActionList, Avatar, PanelProps)
+  cards/*.json         JSON event cards (see "JSON cards" below), loaded by content/cards.ts
+src/lib/store.ts       Zustand store: state, snapshots, overlay, act/ageUp/choose/tryAgain/rewind/continueAs
+src/lib/save.ts        localStorage save, Rewind snapshots, hall of past lives, export/import codes
+src/components/        React UI. ui.tsx = shared kit (Sheet, Row, Btn, Bar, Ring, Pill, Money, Tabs, ActionList, Avatar, PanelProps, SheetMode, useIsDesktop)
+  shell/*              game shell: Game (layouts), TopBar, Journal, BottomNav, ProfilePane, ActionsPane, EventModal, NoticeModal, DeathScreen, NewLife, CreatorMode, Rewind, Legacy, Achievements, Settings
 src/app/               Next.js app (page renders the client-only game shell)
 tests/                 vitest. sim.test.ts = headless fuzz of full lives
 ```
 
 ### State flow
-- The UI holds one `GameState`, and every change goes through `act(fn)`, which calls `step(state, fn)`: deep clone, mutate the clone, finalize (death summary, achievements).
+- The Zustand store (`useGame`) holds one `GameState`. Every change goes through `act(fn)`, which calls `step(state, fn)`: Immer draft, mutate, finalize (death summary, achievements). If `fn` throws, the state is untouched and an "Oops" card shows.
+- **Never call `structuredClone`/`JSON.parse(JSON.stringify())` on state inside engine code**, because Immer drafts can't be cloned.
 - Engine functions **mutate** the state they're given. Never mutate state outside `act`/`step`.
 - `GameState` must stay **pure JSON**: no functions, classes, Dates, Maps or undefined-heavy junk. Event and action definitions live in registries, not in state.
 - Popups: `s.queue` holds pending choice events, and the UI shows `queue[0]`. `s.notices` holds result cards, and the UI shows them after the queue. Age up is blocked while the queue is non-empty.
@@ -133,12 +139,41 @@ After the systems run, the engine fires scheduled echoes, then random events.
   - `spouseOf` (the child's spouse → child id)
   - `sexuality`, `degree`, `heirs`
 
+### JSON cards (moddable deck)
+Put plain-JSON event cards in `src/content/cards/*.json`. `compileCard()` turns them into EventDefs. Fields:
+- `stage`: infant 0-2, child 3-12, teen 13-17, adult 18-64, elder 65+. Use `minAge`/`maxAge` to refine.
+- `if`: conditions, e.g. `[{ "stat": "smarts", "gte": 60 }, { "has": "partner" }, { "notFlag": "x" }, { "value": "money", "gte": 1000 }, { "counter": "crimes", "gt": 3 }]`.
+- `weightBy`: on outcomes, e.g. `{ "stat": "smarts", "per": 25 }`.
+- `effects`: same as Effect minus `fn`. Includes `{ "stress": 5 }`.
+Any new JSON file must be imported in `content/cards.ts`.
+
+### Stress
+`p.stress` is a 0-100 context bar.
+- Raised by work, school, debt, prison and breakups.
+- Lowered by relaxing activities.
+- At 70 or above it drains happiness and health yearly.
+- It decays 3–9 per year.
+- Change it with the effect `{ stress: n }` or `p.stress = clamp(...)`.
+
+### UI layout
+- **Mobile:** sticky top bar with four ring gauges, the journal, and bottom tabs **Life · School/Work · People · Things · Do**, plus a floating **+1 year** button.
+  - Tabs unlock with age (`TAB_GATES` in BottomNav.tsx): School 3+, Do 4+, Things 6+. Locked tabs show "Age N+".
+- **Desktop (≥1024px):** 3 panes.
+  - Left: profile, rings, stress, quick facts, menu.
+  - Center: journal + big +1 year button.
+  - Right: actions (the same panels rendered inline via `SheetMode` = "inline").
+- Keys: Space/Enter = +1 year, 1–4 = pick a choice.
+- Death screen: badge, epitaph, recap card PNG, continue as heir, **Try Again** (same birth seed), Rewind, New Life.
+
 ## Core mechanics (tuned from community-tested BitLife behavior)
 - **Karma bends fate.** Event outcomes tagged `tone: "good"` or `"bad"` get their weights tilted by `karmaTilt()` in events.ts (good ×0.7–1.35). Use `karmaTilt(s, "good")` in your own luck rolls: lottery, heirlooms, accidents, crime.
-- **Lifespan.** The player's yearly death roll is a Gompertz curve shifted by the country's life expectancy.
-  - Health ≥ 90 → ×0.45. Karma > 80 → ×0.8.
-  - Hard ceiling at age **125** (`MAX_AGE` in life.ts).
-  - Creator Mode `immortal` flag blocks all deaths.
+- **Lifespan (design-doc formula, `deathChance()` in death.ts):**
+  - `p = 0.0001·e^(0.085·effectiveAge)`, where effectiveAge = age + (78 − country life expectancy)
+  - × `(1 + (50 − health)/25)` when health < 50
+  - × `(1.2 − karma/250)`
+  - capped at 25%/yr while health ≥ 90
+  - certain at **125** (`MAX_AGE`)
+  - The Creator Mode `immortal` flag blocks all deaths.
 - **NPCs and pets have predetermined lifespans** (`meta.fateAge`, rolled on their first yearly tick), plus a tiny accident chance.
 - **Instant death risks:**
   - untreated high blood pressure (stroke)
@@ -146,7 +181,7 @@ After the systems run, the engine fires scheduled echoes, then random events.
   - reckless choices
 - **Burnout illness.** Three or more consecutive years with health < 30 and happiness < 30 trigger a serious illness.
 - **Salaries:**
-  - Standard jobs start at roughly $16k–$80k × country `wealth` and grow with tenure and performance.
+  - Standard jobs start at roughly $16k–$80k × country `wealth`, with **3–8% annual raises** by performance, plus promotions.
   - Fame careers scale into the millions with `p.fame.fame`.
   - Rich, low-tax countries: Monaco, Switzerland, Luxembourg, UAE, Singapore.
 - **Crime families recruit** you with an invite popup after several successful crimes and notoriety.

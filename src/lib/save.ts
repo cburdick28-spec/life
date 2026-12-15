@@ -131,3 +131,19 @@ export function importSave(code: string): GameState | null {
     return null;
   }
 }
+
+// ---- Challenge archive (completed challenge ids, e.g. "white-coat:2920") ----
+const CH_KEY = "lifespan:challenges:v1";
+export function loadCompletedChallenges(): string[] {
+  const raw = safeGet(CH_KEY);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as string[];
+  } catch {
+    return [];
+  }
+}
+export function markChallengeComplete(key: string) {
+  const list = loadCompletedChallenges();
+  if (!list.includes(key)) safeSet(CH_KEY, JSON.stringify([...list, key]));
+}

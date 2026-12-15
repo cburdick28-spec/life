@@ -366,7 +366,7 @@ export interface GameState {
   /** how this life began, for "Try Again" (same seed, same options) */
   origin?: { seed: number; opts: Record<string, unknown> };
   /** weekly challenge progress keyed by challenge id */
-  challenge?: { id: string; done: string[] };
+  challenge?: { id: string; done: string[]; week?: number };
 }
 
 /** Context handed to every content callback. */

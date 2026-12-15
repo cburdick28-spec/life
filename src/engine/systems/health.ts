@@ -176,3 +176,19 @@ function healthYear(s: GameState) {
 }
 
 registerYearly({ id: "health", order: 50, run: healthYear });
+
+// Second Wind: our free replacement for "watch an ad for a boost". Once every 5 years.
+export const SECOND_WIND_COOLDOWN = 5;
+export function secondWindReady(s: GameState): number {
+  const last = Number(s.player.flags.secondWindAge ?? -99);
+  return Math.max(0, last + SECOND_WIND_COOLDOWN - s.player.age);
+}
+export function takeSecondWind(s: GameState) {
+  if (secondWindReady(s) > 0 || !s.player.alive) return;
+  s.player.flags.secondWindAge = s.player.age;
+  const h = addStat(s, "happiness", 15);
+  const hp = addStat(s, "health", 15);
+  s.player.stress = Math.max(0, (s.player.stress ?? 0) - 20);
+  log(s, "I caught a second wind. Somehow, everything feels possible again.", "good", { deltas: { happiness: h, health: hp } });
+  s.notices.push({ title: "Second Wind", text: "A burst of energy out of nowhere. Use it wisely.", emoji: "🌬️", tone: "good", deltas: { happiness: h, health: hp } });
+}
