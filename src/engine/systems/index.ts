@@ -1,0 +1,19 @@
+// Side-effect imports: every system registers itself into the registries.
+import "./health";
+import "./education";
+import "./career";
+import "./fame";
+import "./royalty";
+import "./politics";
+import "./crime";
+import "./prison";
+import "./mafia";
+import "./money";
+import "./market";
+import "./landlord";
+import "./heirlooms";
+import "./business";
+import "./relationships";
+import "./pets";
+import "./activities";
+import "./cult";

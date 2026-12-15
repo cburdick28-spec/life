@@ -1,0 +1,147 @@
+// Health, aging, diseases and natural death for the player.
+import { addStat, hooks, log } from "../core";
+import { mortality } from "../life";
+import { registerYearly } from "../registry";
+import { chance, int, pick } from "../rng";
+import type { Disease, GameState } from "../types";
+import { countryById } from "../world";
+
+export interface DiseaseDef {
+  id: string;
+  name: string;
+  emoji: string;
+  /** health lost per year while sick */
+  damage: [number, number];
+  /** chance per year it goes away by itself */
+  selfHeal: number;
+  /** base chance a regular doctor cures it */
+  cure: number;
+  chronic?: boolean;
+  minAge?: number;
+  /** relative frequency */
+  weight: number;
+  fatal?: boolean;
+  mental?: boolean;
+}
+
+export const DISEASES: DiseaseDef[] = [
+  { id: "cold", name: "Common Cold", emoji: "🤧", damage: [1, 3], selfHeal: 0.9, cure: 0.95, weight: 30 },
+  { id: "flu", name: "Flu", emoji: "🤒", damage: [3, 8], selfHeal: 0.8, cure: 0.9, weight: 20 },
+  { id: "strep", name: "Strep Throat", emoji: "😷", damage: [2, 6], selfHeal: 0.4, cure: 0.95, weight: 10 },
+  { id: "foodpoison", name: "Food Poisoning", emoji: "🤢", damage: [2, 6], selfHeal: 0.95, cure: 0.95, weight: 10 },
+  { id: "migraines", name: "Migraines", emoji: "🤕", damage: [1, 4], selfHeal: 0.2, cure: 0.6, weight: 8 },
+  { id: "allergies", name: "Seasonal Allergies", emoji: "🌼", damage: [0, 2], selfHeal: 0.05, cure: 0.5, chronic: true, weight: 8 },
+  { id: "asthma", name: "Asthma", emoji: "🫁", damage: [1, 4], selfHeal: 0.03, cure: 0.3, chronic: true, weight: 5 },
+  { id: "brokenarm", name: "Broken Arm", emoji: "🦴", damage: [3, 8], selfHeal: 0.6, cure: 0.98, weight: 6 },
+  { id: "concussion", name: "Concussion", emoji: "💫", damage: [4, 10], selfHeal: 0.7, cure: 0.85, weight: 4 },
+  { id: "pneumonia", name: "Pneumonia", emoji: "🫀", damage: [8, 18], selfHeal: 0.2, cure: 0.85, weight: 4, fatal: true },
+  { id: "bp", name: "High Blood Pressure", emoji: "🩺", damage: [1, 4], selfHeal: 0.02, cure: 0.5, chronic: true, minAge: 30, weight: 7 },
+  { id: "diabetes", name: "Type 2 Diabetes", emoji: "🍬", damage: [2, 5], selfHeal: 0.01, cure: 0.25, chronic: true, minAge: 30, weight: 5 },
+  { id: "heart", name: "Heart Disease", emoji: "💔", damage: [4, 12], selfHeal: 0.01, cure: 0.4, chronic: true, minAge: 40, weight: 5, fatal: true },
+  { id: "cancer", name: "Cancer", emoji: "🎗️", damage: [8, 20], selfHeal: 0.03, cure: 0.45, minAge: 25, weight: 3, fatal: true },
+  { id: "arthritis", name: "Arthritis", emoji: "🦵", damage: [1, 3], selfHeal: 0.0, cure: 0.2, chronic: true, minAge: 55, weight: 7 },
+  { id: "dementia", name: "Dementia", emoji: "🌫️", damage: [2, 6], selfHeal: 0.0, cure: 0.05, chronic: true, minAge: 70, weight: 4 },
+  { id: "insomnia", name: "Insomnia", emoji: "🥱", damage: [1, 3], selfHeal: 0.3, cure: 0.7, weight: 6, mental: true },
+  { id: "anxiety", name: "Anxiety", emoji: "😰", damage: [1, 3], selfHeal: 0.2, cure: 0.7, weight: 5, mental: true },
+  { id: "depression", name: "Depression", emoji: "🌧️", damage: [1, 4], selfHeal: 0.15, cure: 0.65, weight: 4, mental: true },
+];
+
+export const diseaseDef = (id: string) => DISEASES.find((d) => d.id === id);
+
+export function contract(s: GameState, id: string) {
+  const def = diseaseDef(id);
+  if (!def) return;
+  if (s.player.diseases.some((d) => d.id === id)) return;
+  const dz: Disease = { id, name: def.name, severity: int(s, 20, 60), years: 0 };
+  s.player.diseases.push(dz);
+  log(s, `${def.emoji} I was diagnosed with ${def.name.toLowerCase()}.`, "bad");
+}
+hooks.contract = contract;
+
+export type TreatMethod = "doctor" | "specialist" | "alternative" | "witch";
+
+/** Try to cure one disease. Returns a short result string. */
+export function treat(s: GameState, diseaseId: string, method: TreatMethod): { cured: boolean; text: string } {
+  const p = s.player;
+  const dz = p.diseases.find((d) => d.id === diseaseId);
+  const def = diseaseDef(diseaseId);
+  if (!dz || !def) return { cured: false, text: "There was nothing to treat." };
+  let chanceCure = def.cure;
+  if (method === "specialist") chanceCure = Math.min(0.98, def.cure + 0.2);
+  if (method === "alternative") chanceCure = def.cure * 0.3;
+  if (method === "witch") chanceCure = 0.08;
+  const cured = chance(s, chanceCure);
+  if (cured) {
+    p.diseases = p.diseases.filter((d) => d.id !== diseaseId);
+    addStat(s, "health", int(s, 3, 10));
+    addStat(s, "happiness", int(s, 2, 8));
+    return { cured: true, text: `The treatment worked! My ${def.name.toLowerCase()} is gone.` };
+  }
+  if (method === "witch" && chance(s, 0.4)) {
+    addStat(s, "health", -int(s, 5, 20));
+    return { cured: false, text: "The witch doctor rubbed something unholy on me. I feel worse." };
+  }
+  dz.severity = Math.max(5, dz.severity - int(s, 0, 15));
+  return { cured: false, text: `The treatment didn't cure my ${def.name.toLowerCase()}, but it eased the symptoms a little.` };
+}
+
+function healthYear(s: GameState) {
+  const p = s.player;
+  const age = p.age;
+
+  // aging
+  if (age > 35) addStat(s, "health", -int(s, 0, age > 75 ? 6 : age > 60 ? 4 : 2));
+  if (age > 50) addStat(s, "looks", -int(s, 0, age > 70 ? 3 : 2));
+  if (age < 18) addStat(s, "health", int(s, 0, 2));
+
+  // existing diseases
+  for (const dz of [...p.diseases]) {
+    const def = diseaseDef(dz.id);
+    if (!def) continue;
+    dz.years += 1;
+    addStat(s, "health", -int(s, def.damage[0], def.damage[1]));
+    if (def.mental) addStat(s, "happiness", -int(s, 2, 6));
+    if (!def.chronic && chance(s, def.selfHeal)) {
+      p.diseases = p.diseases.filter((d) => d.id !== dz.id);
+      log(s, `My ${def.name.toLowerCase()} went away on its own.`, "good");
+    } else if (def.chronic && chance(s, def.selfHeal)) {
+      p.diseases = p.diseases.filter((d) => d.id !== dz.id);
+      log(s, `Miraculously, my ${def.name.toLowerCase()} went into remission.`, "good");
+    }
+  }
+
+  // catch something new
+  const base = 0.12 + (age > 60 ? 0.1 : 0) + (p.stats.health < 40 ? 0.1 : 0);
+  if (age >= 2 && chance(s, base)) {
+    const pool = DISEASES.filter((d) => (d.minAge ?? 0) <= age && !p.diseases.some((x) => x.id === d.id));
+    let total = 0;
+    for (const d of pool) total += d.weight;
+    let r = int(s, 0, Math.max(0, total - 1));
+    for (const d of pool) {
+      r -= d.weight;
+      if (r < 0) {
+        contract(s, d.id);
+        break;
+      }
+    }
+  }
+
+  // death checks
+  if (p.stats.health <= 0) {
+    const fatal = p.diseases.find((d) => diseaseDef(d.id)?.fatal) ?? p.diseases[0];
+    hooks.kill(s, fatal ? fatal.name.toLowerCase() : "health complications");
+    return;
+  }
+  const le = countryById(p.country).lifeExpectancy;
+  let q = mortality(age, le);
+  if (age < 50) q = p.stats.health < 10 ? 0.15 : 0;
+  q *= p.stats.health < 25 ? 1.8 : p.stats.health > 80 ? 0.6 : 1;
+  q *= p.hidden.karma > 80 ? 0.8 : p.hidden.karma < 20 ? 1.2 : 1;
+  if (s.godMode && p.flags.immortal) q = 0;
+  if (chance(s, q)) {
+    const serious = p.diseases.find((d) => diseaseDef(d.id)?.fatal);
+    hooks.kill(s, serious ? serious.name.toLowerCase() : age >= 70 ? "old age" : pick(s, ["a heart attack", "a stroke", "an aneurysm"]));
+  }
+}
+
+registerYearly({ id: "health", order: 50, run: healthYear });
