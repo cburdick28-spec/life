@@ -4,6 +4,24 @@ import { emptyState } from "./create";
 import { int, nextRaw } from "./rng";
 import type { AncestorSummary, DeathSummary, GameState, Person, Player, SchoolStage } from "./types";
 
+/**
+ * Yearly chance the player dies of natural causes (design-doc Gompertz curve).
+ *   p = 0.0001 * e^(0.085 * effectiveAge)
+ *   effectiveAge = age shifted by the country's life expectancy (78 = no shift)
+ *   × health modifier: 1 + (50 - health) / 25 when health < 50
+ *   × karma modifier:  1.2 - karma / 250   (karma 0 → 1.2, karma 100 → 0.8)
+ *   capped at 25% per year while health >= 90; hard ceiling at MAX_AGE.
+ */
+export function deathChance(age: number, health: number, karma: number, lifeExpectancy = 78): number {
+  if (age >= 125) return 1;
+  const effectiveAge = Math.max(0, age + (78 - lifeExpectancy));
+  let p = 0.0001 * Math.exp(0.085 * effectiveAge);
+  if (health < 50) p *= 1 + (50 - health) / 25;
+  p *= 1.2 - karma / 250;
+  if (health >= 90) p = Math.min(p, 0.25);
+  return Math.max(0, Math.min(1, p));
+}
+
 export interface Badge {
   id: string;
   name: string;
@@ -70,6 +88,11 @@ const EPITAPHS = [
   "{name} lived. Then didn't.",
   "Loved by some, tolerated by most.",
   "Finally, some peace and quiet.",
+  "{name} finally beat the traffic.",
+  "Didn't read the terms and conditions. Of life.",
+  "{name} left the chat.",
+  "They came, they saw, they mostly napped.",
+  "Out of lives. Out of snacks. Out of here.",
 ];
 
 export function buildDeathSummary(s: GameState): DeathSummary {
@@ -178,6 +201,7 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
       craziness: Math.round((heir.craziness + int(s, 0, 60)) / 2),
       charisma: int(s, 5, 95),
     },
+    stress: 0,
     money: Math.round(heirShare + heir.money),
     education: {
       stage: stageForAge(heir.age),

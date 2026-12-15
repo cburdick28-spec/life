@@ -14,4 +14,5 @@ import "./events/love";
 import "./events/kids";
 import "./events/money";
 import "./events/activities";
+import "./cards";
 import "./achievements";

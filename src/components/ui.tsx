@@ -1,6 +1,6 @@
 "use client";
 // Shared UI kit. Every panel uses these so the game looks consistent.
-import { type ReactNode, useEffect } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { actionState, runAction } from "@/engine/actions";
 import { ctxOf, fmtMoney } from "@/engine/core";
 import { actionsFor } from "@/engine/registry";
@@ -19,32 +19,96 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
+/** "modal" = bottom sheet overlay (mobile). "inline" = fills the desktop actions pane. */
+export const SheetMode = createContext<"modal" | "inline">("modal");
+
 export function Sheet({ title, onClose, onBack, children, emoji }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; emoji?: string }) {
+  const mode = useContext(SheetMode);
   useEffect(() => {
+    if (mode === "inline") return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && (onBack ? onBack() : onClose());
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onBack, onClose]);
+  }, [onBack, onClose, mode]);
+  const header = (
+    <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+      {onBack ? (
+        <button onClick={onBack} className="rounded-full px-2 py-1 text-lg text-white/70 hover:bg-white/10" aria-label="Back">
+          ←
+        </button>
+      ) : null}
+      <h2 className="flex-1 truncate text-lg font-bold">
+        {emoji ? <span className="mr-1.5">{emoji}</span> : null}
+        {title}
+      </h2>
+      {mode === "modal" ? (
+        <button onClick={onClose} className="rounded-full px-2 py-1 text-lg text-white/70 hover:bg-white/10" aria-label="Close">
+          ✕
+        </button>
+      ) : null}
+    </div>
+  );
+  if (mode === "inline") {
+    return (
+      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border border-white/10 bg-[var(--panel)]" aria-label={title}>
+        {header}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">{children}</div>
+      </div>
+    );
+  }
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="Close" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="sheet-in relative flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[var(--panel)] shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-          {onBack ? (
-            <button onClick={onBack} className="rounded-full px-2 py-1 text-lg text-white/70 hover:bg-white/10" aria-label="Back">
-              ←
-            </button>
-          ) : null}
-          <h2 className="flex-1 truncate text-lg font-bold">
-            {emoji ? <span className="mr-1.5">{emoji}</span> : null}
-            {title}
-          </h2>
-          <button onClick={onClose} className="rounded-full px-2 py-1 text-lg text-white/70 hover:bg-white/10" aria-label="Close">
-            ✕
-          </button>
-        </div>
+        {header}
         <div className="flex-1 overflow-y-auto overscroll-contain p-3">{children}</div>
       </div>
+    </div>
+  );
+}
+
+/** true on wide screens (desktop 3-pane layout). Always false during SSR / first render. */
+export function useIsDesktop(): boolean {
+  const [d, setD] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setD(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return d;
+}
+
+/** Circular stat gauge. */
+export function Ring({ value, emoji, label, size = 48 }: { value: number; emoji: string; label: string; size?: number }) {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  const r = size / 2 - 4;
+  const c = 2 * Math.PI * r;
+  const color = v >= 70 ? "#34d399" : v >= 40 ? "#fbbf24" : "#f43f5e";
+  return (
+    <div className="flex flex-col items-center" title={`${label} ${v}%`} role="meter" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.1)" strokeWidth={5} fill="none" />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            stroke={color}
+            strokeWidth={5}
+            fill="none"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - v / 100)}
+            style={{ transition: "stroke-dashoffset 0.5s ease" }}
+          />
+        </svg>
+        <span className="absolute inset-0 grid place-items-center" style={{ fontSize: size * 0.36 }}>
+          {emoji}
+        </span>
+      </div>
+      <span className="mt-0.5 text-[10px] font-semibold tabular-nums text-white/60">{v}%</span>
     </div>
   );
 }

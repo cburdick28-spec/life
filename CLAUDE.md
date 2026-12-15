@@ -133,6 +133,24 @@ After the systems run, the engine fires scheduled echoes, then random events.
   - `spouseOf` (the child's spouse → child id)
   - `sexuality`, `degree`, `heirs`
 
+## Core mechanics (tuned from community-tested BitLife behavior)
+- **Karma bends fate.** Event outcomes tagged `tone: "good"` or `"bad"` get their weights tilted by `karmaTilt()` in events.ts (good ×0.7–1.35). Use `karmaTilt(s, "good")` in your own luck rolls: lottery, heirlooms, accidents, crime.
+- **Lifespan.** The player's yearly death roll is a Gompertz curve shifted by the country's life expectancy.
+  - Health ≥ 90 → ×0.45. Karma > 80 → ×0.8.
+  - Hard ceiling at age **125** (`MAX_AGE` in life.ts).
+  - Creator Mode `immortal` flag blocks all deaths.
+- **NPCs and pets have predetermined lifespans** (`meta.fateAge`, rolled on their first yearly tick), plus a tiny accident chance.
+- **Instant death risks:**
+  - untreated high blood pressure (stroke)
+  - witch doctor (1%)
+  - reckless choices
+- **Burnout illness.** Three or more consecutive years with health < 30 and happiness < 30 trigger a serious illness.
+- **Salaries:**
+  - Standard jobs start at roughly $16k–$80k × country `wealth` and grow with tenure and performance.
+  - Fame careers scale into the millions with `p.fame.fame`.
+  - Rich, low-tax countries: Monaco, Switzerland, Luxembourg, UAE, Singapore.
+- **Crime families recruit** you with an invite popup after several successful crimes and notoriety.
+
 ## File ownership (parallel builders)
 Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, registry.ts, events.ts, life.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.
 

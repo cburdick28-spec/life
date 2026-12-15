@@ -3,12 +3,16 @@ import { addRel, addStat, children, currentYearLog, fullName, hooks, isFamily, l
 import { buildDeathSummary } from "./death";
 import { autoResolve, rollYearEvents, runScheduled } from "./events";
 import { ACHIEVEMENTS, YEARLY, registerYearly } from "./registry";
-import { chance, int } from "./rng";
+import { chance, gauss, int, nextRaw } from "./rng";
 import type { GameState, Person } from "./types";
 import { countryById } from "./world";
 
+/** Nobody makes it past this age (near-hard survival ceiling). */
+export const MAX_AGE = 125;
+
 /** Yearly natural death probability for a given age and life expectancy. */
 export function mortality(age: number, lifeExpectancy: number): number {
+  if (age >= MAX_AGE) return 1;
   const shifted = age + (79 - lifeExpectancy);
   if (shifted < 1) return 0.002;
   if (shifted < 40) return 0.0008;
@@ -16,6 +20,9 @@ export function mortality(age: number, lifeExpectancy: number): number {
 }
 
 const PET_LIFESPAN: Record<string, number> = {
+  tiger: 18,
+  monkey: 25,
+  fox: 10,
   dog: 13,
   cat: 15,
   hamster: 3,
@@ -33,22 +40,37 @@ export function petLifespan(p: Person): number {
   return Number(p.meta.lifespan ?? 15);
 }
 
+/**
+ * NPC lifespans are rolled once (on their first birthday tick) and stored in meta.fateAge,
+ * so relatives & pets have a predetermined lifespan. A tiny accident chance keeps it spicy.
+ */
+export function rollFateAge(s: GameState, npc: Person, le: number): number {
+  if (npc.role === "pet") {
+    const span = petLifespan(npc);
+    return Math.max(npc.age + 1, Math.round(span * (0.75 + nextRaw(s) * 0.5)));
+  }
+  for (let i = 0; i < 12; i++) {
+    const f = Math.round(le + gauss(s) * 9);
+    if (f > npc.age) return Math.min(MAX_AGE - 3, f);
+  }
+  return npc.age + int(s, 1, 8);
+}
+
 function npcYear(s: GameState) {
   const le = countryById(s.player.country).lifeExpectancy;
   for (const npc of Object.values(s.people)) {
     if (!npc.alive) continue;
+    if (typeof npc.meta.fateAge !== "number") npc.meta.fateAge = rollFateAge(s, npc, le);
     npc.age += 1;
-    // natural mortality
-    let q: number;
-    if (npc.role === "pet") {
-      const span = petLifespan(npc);
-      q = npc.age < span * 0.7 ? 0.01 : npc.age < span ? 0.12 : 0.45;
-    } else {
-      q = mortality(npc.age, le);
-      if (npc.stats.health < 20) q *= 2;
+    const fate = npc.meta.fateAge as number;
+    let dies = npc.age >= fate;
+    if (!dies && npc.role !== "pet") {
+      const accident = npc.age < 60 ? 0.0008 : 0.002;
+      dies = chance(s, npc.stats.health < 10 ? 0.12 : accident);
     }
-    if (chance(s, q)) {
-      hooks.killNpc(s, npc, npc.role === "pet" ? "old age" : npc.age > 70 ? "old age" : pickNpcCause(s));
+    if (dies) {
+      const natural = npc.age >= fate;
+      hooks.killNpc(s, npc, npc.role === "pet" || (natural && npc.age > 70) ? "old age" : pickNpcCause(s));
       continue;
     }
     // health declines with age
@@ -94,6 +116,11 @@ function killNpc(s: GameState, npc: Person, cause: string) {
 function killPlayer(s: GameState, cause: string) {
   const p = s.player;
   if (!p.alive) return;
+  if (p.flags.immortal) {
+    log(s, `I nearly died from ${cause}, but Creator Mode said "not today."`, "major");
+    p.stats.health = Math.max(p.stats.health, 10);
+    return;
+  }
   p.alive = false;
   p.causeOfDeath = cause;
   s.queue = [];
@@ -144,25 +171,52 @@ export function checkAchievements(s: GameState) {
   }
 }
 
-/** Advance one year. Mutates s. Caller must clone first. */
-export function ageUp(s: GameState) {
-  const p = s.player;
-  if (!p.alive || s.dead || s.queue.length) return;
-  p.age += 1;
-  s.year += 1;
-  s.yearCounters = {};
-  s.notices = [];
-  currentYearLog(s);
+function runBand(s: GameState, lo: number, hi: number) {
   for (const sys of YEARLY) {
+    if (sys.order < lo || sys.order >= hi) continue;
+    if (!s.player.alive) return;
     try {
       sys.run(s);
     } catch (e) {
       console.error(`yearly system ${sys.id} failed`, e);
     }
-    if (!p.alive) break;
   }
+}
+
+/**
+ * Advance one year. Mutates s (call inside step()). The 10-step pipeline:
+ *  1. Guard: dead, or a popup still waiting for a decision → do nothing
+ *  2. Clock: age +1, year +1, reset per-year limits, open a new journal year
+ *  3. People: relatives/friends/pets age, predetermined fates, relationship drift (order < 20)
+ *  4. School: grades, graduation, university (order 20–29)
+ *  5. Work: salary, raises, promotions, firing, pensions (order 30–39)
+ *  6. Money: living costs, loans, assets, markets, businesses (order 40–49)
+ *  7. Body: aging, stress, illness, natural death (order 50–59)
+ *  8. World: prison, crime heat, fame, movements, misc (order ≥ 60)
+ *  9. Story: consequence echoes fire, then the yearly random event draw
+ * 10. Wrap-up: achievements, auto-resolve, "quiet year" filler line
+ */
+export function ageUp(s: GameState) {
+  const p = s.player;
+  // 1. guard
+  if (!p.alive || s.dead || s.queue.length) return;
+  // 2. clock
+  p.age += 1;
+  s.year += 1;
+  s.yearCounters = {};
+  s.notices = [];
+  currentYearLog(s);
+  // 3–8. systems by band
+  runBand(s, -Infinity, 20);
+  runBand(s, 20, 30);
+  runBand(s, 30, 40);
+  runBand(s, 40, 50);
+  runBand(s, 50, 60);
+  runBand(s, 60, Infinity);
+  // 9. story
   if (p.alive) runScheduled(s);
   if (p.alive) rollYearEvents(s);
+  // 10. wrap-up
   checkAchievements(s);
   if (s.settings.autoResolve && p.alive) autoResolve(s);
   if (currentYearLog(s).entries.length === 0) log(s, pickQuietLine(s));

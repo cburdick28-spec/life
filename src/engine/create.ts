@@ -99,6 +99,7 @@ export function createLife(opts: NewLifeOptions = {}): GameState {
       craziness: opts.hidden?.craziness ?? rollStat(0, 60),
       charisma: opts.hidden?.charisma ?? rollStat(5, 95),
     },
+    stress: 0,
     money: 0,
     education: {
       stage: "none",
@@ -126,6 +127,11 @@ export function createLife(opts: NewLifeOptions = {}): GameState {
     talent: opts.talent ?? (chance(s, 0.25) ? pick(s, TALENTS) : undefined),
   };
 
+  if (!opts.legacy) {
+    const { settings: _settings, ...rest } = opts;
+    void _settings;
+    s.origin = { seed, opts: JSON.parse(JSON.stringify(rest)) as Record<string, unknown> };
+  }
   s.legacy = opts.legacy
     ? { ...opts.legacy, ancestors: [...opts.legacy.ancestors] }
     : { familyName, generation: 1, ancestors: [], familyFortune: 0 };

@@ -1,0 +1,169 @@
+"use client";
+// Zustand store: the single source of truth for the UI. The engine stays pure; this wires it to React.
+import { create } from "zustand";
+import { ageUp as engineAgeUp, continueAsHeir, createLife, step } from "@/engine/game";
+import type { NewLifeOptions } from "@/engine/create";
+import { autoResolve, currentEvent, resolveChoice, visibleChoices } from "@/engine/events";
+import { int } from "@/engine/rng";
+import type { GameState } from "@/engine/types";
+import { clearGame, loadGame, loadSnaps, makeSnapshot, restoreSnapshot, saveGame, saveSnaps, type Snapshot } from "./save";
+
+export type Tab = "life" | "career" | "people" | "assets" | "activities";
+export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | null;
+
+interface Store {
+  loaded: boolean;
+  state: GameState | null;
+  snaps: Snapshot[];
+  overlay: Overlay;
+  init: () => void;
+  act: (fn: (s: GameState) => void) => void;
+  ageUp: () => void;
+  choose: (index: number) => void;
+  fate: () => void;
+  dismissNotice: () => void;
+  startLife: (opts: NewLifeOptions, sealed: boolean) => void;
+  tryAgain: () => void;
+  canTryAgain: () => boolean;
+  continueAs: (heirId: string) => void;
+  rewindTo: (snap: Snapshot) => void;
+  replace: (s: GameState, resetSnaps?: boolean) => void;
+  newLife: () => void;
+  reset: () => void;
+  setOverlay: (o: Overlay) => void;
+}
+
+export const useGame = create<Store>((set, get) => ({
+  loaded: false,
+  state: null,
+  snaps: [],
+  overlay: null,
+
+  init: () => {
+    if (get().loaded) return;
+    const s = loadGame();
+    set({ state: s, snaps: s ? loadSnaps() : [], loaded: true });
+  },
+
+  act: (fn) => {
+    const s = get().state;
+    if (!s) return;
+    set({ state: step(s, fn) });
+  },
+
+  ageUp: () => {
+    const s = get().state;
+    if (!s || s.dead || s.queue.length) return;
+    const snaps = [...get().snaps.filter((x) => x.age < s.player.age), makeSnapshot(s)];
+    set({
+      snaps,
+      state: step(s, (d) => {
+        d.notices = [];
+        engineAgeUp(d);
+      }),
+    });
+  },
+
+  choose: (index) =>
+    get().act((d) => {
+      resolveChoice(d, index);
+      if (d.settings.autoResolve) autoResolve(d);
+    }),
+
+  fate: () =>
+    get().act((d) => {
+      const cur = currentEvent(d);
+      if (!cur) {
+        d.queue.shift();
+        return;
+      }
+      const vis = visibleChoices(cur.def, cur.ctx);
+      if (!vis.length) {
+        d.queue.shift();
+        return;
+      }
+      resolveChoice(d, vis[int(d, 0, vis.length - 1)].index);
+    }),
+
+  dismissNotice: () => get().act((d) => void d.notices.shift()),
+
+  startLife: (opts, sealed) => {
+    const s = createLife(opts);
+    if (sealed) {
+      s.player.flags.sealEdited = true;
+      s.godMode = true;
+    }
+    if (s.origin) s.origin.opts.sealed = sealed;
+    set({ state: s, snaps: [], overlay: null });
+    saveGame(s);
+  },
+
+  canTryAgain: () => {
+    const s = get().state;
+    if (!s) return false;
+    if (s.legacy.generation === 1 && s.origin) return true;
+    return get().snaps.length > 0;
+  },
+
+  /** Same birth, same seed: identical starting stats & family. */
+  tryAgain: () => {
+    const s = get().state;
+    if (!s) return;
+    if (s.legacy.generation === 1 && s.origin) {
+      const { sealed, ...opts } = s.origin.opts as NewLifeOptions & { sealed?: boolean };
+      get().startLife({ ...opts, seed: s.origin.seed, settings: s.settings }, !!sealed);
+      return;
+    }
+    const first = get().snaps[0];
+    if (!first) return;
+    const next = restoreSnapshot(s, first);
+    next.dead = null;
+    set({ state: next, snaps: [], overlay: null });
+  },
+
+  continueAs: (heirId) => {
+    const s = get().state;
+    if (!s) return;
+    set({ state: continueAsHeir(s, heirId), snaps: [], overlay: null });
+  },
+
+  rewindTo: (snap) => {
+    const s = get().state;
+    if (!s) return;
+    const next = restoreSnapshot(s, snap);
+    next.player.flags.sealRewound = true;
+    next.dead = null;
+    // fresh luck: otherwise the replay would roll identical dice
+    next.rng = Math.floor(Math.random() * 2 ** 31);
+    set({ state: next, snaps: get().snaps.filter((x) => x.age < snap.age), overlay: null });
+  },
+
+  replace: (s, resetSnaps = false) => set((st) => ({ state: s, snaps: resetSnaps ? [] : st.snaps, overlay: null })),
+
+  newLife: () => set({ state: null, snaps: [], overlay: null }),
+
+  reset: () => {
+    clearGame();
+    set({ state: null, snaps: [], overlay: null });
+  },
+
+  setOverlay: (o) => set({ overlay: o }),
+}));
+
+// ---- persistence (debounced) ----
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let snapTimer: ReturnType<typeof setTimeout> | undefined;
+if (typeof window !== "undefined") {
+  useGame.subscribe((cur, prev) => {
+    if (cur.state && cur.state !== prev.state) {
+      clearTimeout(saveTimer);
+      const st = cur.state;
+      saveTimer = setTimeout(() => saveGame(st), 250);
+    }
+    if (cur.loaded && cur.snaps !== prev.snaps) {
+      clearTimeout(snapTimer);
+      const sn = cur.snaps;
+      snapTimer = setTimeout(() => saveSnaps(sn), 400);
+    }
+  });
+}

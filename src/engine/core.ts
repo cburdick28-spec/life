@@ -241,6 +241,8 @@ export function applyEffects(ctx: Ctx, effects: Effect[] | undefined): EffectRep
       p.flags[e.flag] = e.value ?? true;
     } else if ("unflag" in e) {
       delete p.flags[e.unflag];
+    } else if ("stress" in e) {
+      p.stress = clamp((p.stress ?? 0) + roll(s, e.stress));
     } else if ("fame" in e) {
       p.fame.fame = clamp(p.fame.fame + roll(s, e.fame));
     } else if ("followers" in e) {
@@ -279,12 +281,20 @@ export function applyEffects(ctx: Ctx, effects: Effect[] | undefined): EffectRep
  * Late-bound hooks so core.ts doesn't import heavier modules (avoids import cycles).
  * Engine modules register real implementations at load time.
  */
-export const hooks = {
-  sendToPrison: (_s: GameState, _years: number, _crime: string) => {},
-  contract: (_s: GameState, _disease: string) => {},
-  kill: (_s: GameState, _cause: string) => {},
-  killNpc: (_s: GameState, _npc: Person, _cause: string) => {},
-  endRelationship: (_s: GameState, _npc: Person) => {},
+export interface Hooks {
+  sendToPrison: (s: GameState, years: number, crime: string) => void;
+  contract: (s: GameState, disease: string) => void;
+  kill: (s: GameState, cause: string) => void;
+  killNpc: (s: GameState, npc: Person, cause: string) => void;
+  endRelationship: (s: GameState, npc: Person) => void;
+}
+const noop = () => {};
+export const hooks: Hooks = {
+  sendToPrison: noop,
+  contract: noop,
+  kill: noop,
+  killNpc: noop,
+  endRelationship: noop,
 };
 
 /**

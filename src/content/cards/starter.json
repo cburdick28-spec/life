@@ -1,0 +1,251 @@
+[
+  {
+    "id": "card-infant-first-word",
+    "tag": "Milestone", "emoji": "🗣️", "stage": "infant", "minAge": 1, "once": true, "weight": 14,
+    "text": "My first word was \"no.\" My parents say it was a sign of things to come.",
+    "effects": [{ "stat": "smarts", "d": [1, 3] }], "tone": "good"
+  },
+  {
+    "id": "card-infant-first-steps",
+    "tag": "Milestone", "emoji": "👣", "stage": "infant", "minAge": 1, "once": true, "weight": 14,
+    "text": "I took my first steps, directly into a coffee table.",
+    "effects": [{ "stat": "health", "d": [-2, 0] }, { "stat": "happiness", "d": [1, 3] }]
+  },
+  {
+    "id": "card-infant-bath",
+    "tag": "Baby", "title": "BATH TIME", "emoji": "🛁", "stage": "infant", "weight": 10, "once": true,
+    "text": "My parent is giving me a bath and the rubber duck is looking at me funny.",
+    "choices": [
+      { "label": "Splash everything", "emoji": "💦", "outcomes": [
+        { "weight": 3, "text": "I flooded the bathroom. I have never been prouder.", "tone": "good", "effects": [{ "stat": "happiness", "d": [3, 6] }] },
+        { "weight": 1, "text": "Soap got in my eyes. I screamed for 40 minutes.", "tone": "bad", "effects": [{ "stat": "happiness", "d": [-4, -1] }] }
+      ]},
+      { "label": "Stare down the duck", "emoji": "🦆", "outcomes": [
+        { "text": "The duck blinked first. Respect earned.", "effects": [{ "hidden": "willpower", "d": [1, 3] }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-child-lost-tooth",
+    "tag": "Milestone", "title": "WIGGLY TOOTH", "emoji": "🦷", "stage": "child", "minAge": 5, "maxAge": 8, "once": true,
+    "text": "My front tooth is hanging on by a thread.",
+    "choices": [
+      { "label": "Put it under my pillow", "emoji": "🛏️", "outcomes": [
+        { "weight": 3, "text": "The tooth fairy left me $5. Teeth are a renewable resource. I'm rich.", "tone": "good", "effects": [{ "money": 5 }, { "stat": "happiness", "d": [3, 6] }] },
+        { "weight": 1, "text": "The tooth fairy forgot. My dad slid a crumpled dollar under the pillow at noon.", "effects": [{ "money": 1 }] }
+      ]},
+      { "label": "Sell it to a classmate", "emoji": "🤝", "outcomes": [
+        { "weight": 2, "text": "I sold my own tooth for a pack of gum. A born entrepreneur.", "tone": "good", "effects": [{ "stat": "smarts", "d": [1, 2] }, { "hidden": "charisma", "d": [1, 3] }] },
+        { "weight": 1, "text": "The teacher confiscated the tooth. And the gum.", "tone": "bad", "effects": [{ "stat": "happiness", "d": -3 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-child-monster",
+    "tag": "Night", "title": "UNDER THE BED", "emoji": "👹", "stage": "child", "minAge": 4, "maxAge": 9, "cooldown": 4,
+    "text": "Something under my bed just made a noise. It might be a monster. It might be the cat.",
+    "choices": [
+      { "label": "Look under the bed", "emoji": "🔦", "outcomes": [
+        { "weight": 3, "text": "It was the cat. The cat looked disappointed in me.", "effects": [{ "hidden": "willpower", "d": [1, 3] }] },
+        { "weight": 1, "text": "It was a sock. A really, really old sock. I may never recover.", "tone": "bad", "effects": [{ "stat": "happiness", "d": -2 }] }
+      ]},
+      { "label": "Run to my parents' room", "emoji": "🏃", "outcomes": [
+        { "text": "I slept between my parents and kicked them all night. Worth it.", "tone": "good", "effects": [{ "stat": "happiness", "d": [2, 4] }] }
+      ]},
+      { "label": "Negotiate with it", "emoji": "🤝", "outcomes": [
+        { "text": "I offered the monster my broccoli. We now have an understanding.", "effects": [{ "stat": "smarts", "d": [1, 2] }, { "flag": "monsterPact" }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-child-found-money",
+    "tag": "Luck", "emoji": "💵", "stage": "child", "minAge": 6, "weight": 6, "cooldown": 5,
+    "text": "I found a $20 bill on the sidewalk.",
+    "choices": [
+      { "label": "Keep it", "emoji": "🤑", "outcomes": [
+        { "text": "Finders keepers. I spent it all on candy and regret.", "effects": [{ "money": 20 }, { "stat": "happiness", "d": [2, 5] }, { "hidden": "karma", "d": -2 }] }
+      ]},
+      { "label": "Turn it in to an adult", "emoji": "😇", "outcomes": [
+        { "weight": 2, "text": "Nobody claimed it, so I got to keep it AND feel good. Win-win.", "tone": "good", "effects": [{ "money": 20 }, { "hidden": "karma", "d": [3, 6] }] },
+        { "weight": 1, "text": "The adult pocketed it and said \"thanks, kid.\" Lesson learned.", "tone": "bad", "effects": [{ "hidden": "karma", "d": [2, 4] }, { "stat": "happiness", "d": -3 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-child-bully",
+    "tag": "School", "title": "PLAYGROUND", "emoji": "😠", "stage": "child", "minAge": 6, "maxAge": 12, "cooldown": 3, "weight": 8,
+    "text": "A bigger kid shoved me off the swings and called me a dork.",
+    "choices": [
+      { "label": "Shove back", "emoji": "💥", "outcomes": [
+        { "weightBy": { "hidden": "athleticism", "per": 30 }, "weight": 0.5, "text": "I knocked him into the sandbox. Nobody bothers me now.", "tone": "good", "effects": [{ "stat": "happiness", "d": [4, 8] }, { "flag": "stoodUpToBully" }] },
+        { "weight": 1.5, "text": "I bounced off him like a pinball. The whole playground saw.", "tone": "bad", "effects": [{ "stat": "health", "d": [-5, -2] }, { "stat": "happiness", "d": [-6, -3] }] }
+      ]},
+      { "label": "Tell a teacher", "emoji": "🧑‍🏫", "outcomes": [
+        { "weight": 2, "text": "The teacher handled it. The bully got recess detention.", "tone": "good", "effects": [{ "stat": "happiness", "d": [1, 4] }] },
+        { "weight": 1, "text": "The teacher said \"use your words.\" Very helpful.", "effects": [{ "stat": "happiness", "d": -2 }] }
+      ]},
+      { "label": "Roast him", "emoji": "🔥", "outcomes": [
+        { "weightBy": { "stat": "smarts", "per": 25 }, "weight": 0.5, "text": "I said his haircut looked like a lawnmower accident. Crowd went wild.", "tone": "good", "effects": [{ "hidden": "charisma", "d": [2, 4] }, { "stat": "happiness", "d": [3, 6] }] },
+        { "weight": 1, "text": "My comeback came out as \"no, YOU'RE a dork.\" Devastating, for me.", "tone": "bad", "effects": [{ "stat": "happiness", "d": -4 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-teen-acne",
+    "tag": "Body", "emoji": "🫠", "stage": "teen", "maxAge": 16, "once": true, "weight": 8,
+    "text": "A pimple the size of a small planet appeared on my nose the morning of picture day.",
+    "effects": [{ "stat": "looks", "d": [-3, -1] }, { "stat": "happiness", "d": [-4, -2] }], "tone": "bad"
+  },
+  {
+    "id": "card-teen-party",
+    "tag": "Social", "title": "HOUSE PARTY", "emoji": "🎉", "stage": "teen", "minAge": 15, "cooldown": 2, "weight": 9, "mature": true,
+    "text": "A popular kid is throwing a party while their parents are out of town. I'm invited.",
+    "choices": [
+      { "label": "Go and have fun", "emoji": "🥳", "outcomes": [
+        { "weight": 3, "text": "Best night of my teenage life. I danced on a coffee table.", "tone": "good", "effects": [{ "stat": "happiness", "d": [5, 10] }, { "hidden": "charisma", "d": [1, 3] }] },
+        { "weight": 1, "text": "The cops showed up. I hid in a laundry hamper for two hours.", "tone": "bad", "effects": [{ "stat": "happiness", "d": [-4, -1] }, { "stress": 5 }] }
+      ]},
+      { "label": "Stay home and study", "emoji": "📚", "outcomes": [
+        { "text": "I stayed home. My grades thank me. My social life does not.", "effects": [{ "stat": "smarts", "d": [1, 3] }, { "stat": "happiness", "d": -2 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-teen-growth",
+    "tag": "Body", "emoji": "📏", "stage": "teen", "once": true, "weight": 7,
+    "text": "I grew four inches over the summer. None of my pants know what's happening.",
+    "effects": [{ "stat": "looks", "d": [1, 4] }, { "hidden": "athleticism", "d": [1, 3] }], "tone": "good"
+  },
+  {
+    "id": "card-adult-jury",
+    "tag": "Civic", "title": "JURY DUTY", "emoji": "⚖️", "stage": "adult", "minAge": 21, "cooldown": 10, "weight": 5,
+    "text": "I've been summoned for jury duty. The case is about a stolen garden gnome.",
+    "choices": [
+      { "label": "Take it seriously", "emoji": "🧐", "outcomes": [
+        { "text": "Justice was served. The gnome is home. I felt weirdly important.", "tone": "good", "effects": [{ "hidden": "karma", "d": [2, 4] }, { "stat": "smarts", "d": [1, 2] }] }
+      ]},
+      { "label": "Try to get dismissed", "emoji": "🙃", "outcomes": [
+        { "weight": 2, "text": "I told the judge I \"just know when people are guilty.\" Dismissed instantly.", "effects": [{ "stat": "happiness", "d": [2, 4] }] },
+        { "weight": 1, "text": "The judge saw right through me. Three weeks of deliberations.", "tone": "bad", "effects": [{ "stat": "happiness", "d": [-5, -2] }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-adult-wallet",
+    "tag": "Luck", "title": "LOST WALLET", "emoji": "👛", "stage": "adult", "cooldown": 8, "weight": 6,
+    "text": "I found a wallet with $600 cash and an ID inside.",
+    "choices": [
+      { "label": "Return it", "emoji": "😇", "outcomes": [
+        { "weight": 2, "text": "The owner cried, hugged me, and gave me $100 as thanks.", "tone": "good", "effects": [{ "money": 100 }, { "hidden": "karma", "d": [4, 8] }] },
+        { "weight": 1, "text": "The owner accused me of taking some of the cash. I did not. Humanity is tiring.", "effects": [{ "hidden": "karma", "d": [3, 5] }, { "stat": "happiness", "d": -3 }] }
+      ]},
+      { "label": "Keep the cash", "emoji": "💸", "outcomes": [
+        { "weight": 3, "text": "I kept the cash and mailed the wallet back anonymously. Half a hero.", "effects": [{ "money": 600 }, { "hidden": "karma", "d": [-6, -3] }] },
+        { "weight": 1, "text": "There was a hidden camera across the street. Awkward conversation with the police.", "tone": "bad", "effects": [{ "hidden": "karma", "d": -6 }, { "record": "petty theft" }, { "money": -250 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-adult-scam-call",
+    "tag": "Money", "title": "SCAM CALL", "emoji": "📞", "stage": "adult", "cooldown": 6, "weight": 6,
+    "text": "A caller says I've won a luxury cruise. I just need to pay a $400 \"port fee.\"",
+    "choices": [
+      { "label": "Pay the fee", "emoji": "💳", "outcomes": [
+        { "weight": 5, "text": "There is no cruise. There was never a cruise. I am $400 poorer and wiser.", "tone": "bad", "effects": [{ "money": -400 }, { "stat": "happiness", "d": -4 }] },
+        { "weight": 1, "text": "Somehow, against all odds, the cruise was real. I got food poisoning on day two.", "effects": [{ "money": -400 }, { "stat": "happiness", "d": [3, 6] }, { "stat": "health", "d": -3 }] }
+      ]},
+      { "label": "Waste their time", "emoji": "😈", "outcomes": [
+        { "text": "I kept them on the phone for 45 minutes pretending to find my credit card. Victory.", "tone": "good", "effects": [{ "stat": "happiness", "d": [3, 6] }] }
+      ]},
+      { "label": "Hang up", "emoji": "📵", "outcomes": [{ "text": "Click. Not today.", "effects": [{ "stat": "smarts", "d": 1 }] }] }
+    ]
+  },
+  {
+    "id": "card-adult-road-rage",
+    "tag": "Road", "title": "ROAD RAGE", "emoji": "🚗", "stage": "adult", "cooldown": 5, "weight": 5, "if": [{ "has": "license" }],
+    "text": "Someone cut me off on the highway and then flipped ME off.",
+    "choices": [
+      { "label": "Let it go", "emoji": "🧘", "outcomes": [{ "text": "I breathed deeply and thought about ducks. Inner peace achieved.", "tone": "good", "effects": [{ "hidden": "karma", "d": [1, 3] }, { "stress": -3 }] }] },
+      { "label": "Honk aggressively", "emoji": "📯", "outcomes": [
+        { "weight": 3, "text": "I honked for nine straight seconds. Nobody cared, but I felt something.", "effects": [{ "stat": "happiness", "d": [1, 3] }] },
+        { "weight": 1, "text": "They brake-checked me. Now I need a new bumper.", "tone": "bad", "effects": [{ "money": -900 }, { "stat": "happiness", "d": -4 }] }
+      ]}
+    ]
+  },
+  {
+    "id": "card-adult-viral",
+    "tag": "Social", "emoji": "📱", "stage": "adult", "maxAge": 50, "weight": 3, "cooldown": 15,
+    "text": "A video of me falling into a fountain went viral. Millions of strangers saw my soul leave my body.",
+    "effects": [{ "followers": [2000, 40000] }, { "fame": [1, 4] }, { "stat": "happiness", "d": [-3, 3] }]
+  },
+  {
+    "id": "card-adult-midlife",
+    "tag": "Life", "title": "MIDLIFE", "emoji": "🏍️", "minAge": 40, "maxAge": 55, "once": true, "weight": 7,
+    "text": "I woke up feeling like life is passing me by. A shiny motorcycle is calling my name.",
+    "choices": [
+      { "label": "Buy the motorcycle", "emoji": "🏍️", "if": [{ "value": "money", "gte": 8000 }], "outcomes": [
+        { "weight": 3, "text": "I bought the motorcycle and a leather jacket I absolutely cannot pull off.", "tone": "good", "effects": [{ "money": -8000 }, { "stat": "happiness", "d": [6, 12] }] },
+        { "weight": 1, "text": "I crashed it into a hedge on the first ride. The hedge is fine.", "tone": "bad", "effects": [{ "money": -8000 }, { "stat": "health", "d": [-10, -4] }] }
+      ]},
+      { "label": "Take up a hobby instead", "emoji": "🎨", "outcomes": [{ "text": "I started pottery. Everything I make is an ashtray, even the vases.", "effects": [{ "stat": "happiness", "d": [3, 6] }, { "stress": -6 }] }] },
+      { "label": "Ignore the feeling", "emoji": "😐", "outcomes": [{ "text": "I ignored it. It ignored me back. Classic.", "effects": [{ "stat": "happiness", "d": -2 }] }] }
+    ]
+  },
+  {
+    "id": "card-elder-grandkid-tech",
+    "tag": "Family", "emoji": "📲", "stage": "elder", "weight": 7, "cooldown": 6,
+    "text": "I accidentally set my phone to Finnish and now I live like this.",
+    "effects": [{ "stat": "happiness", "d": [-3, -1] }]
+  },
+  {
+    "id": "card-elder-senior-scam",
+    "tag": "Money", "title": "\"IT'S ME, YOUR GRANDKID\"", "emoji": "☎️", "stage": "elder", "cooldown": 8, "weight": 5,
+    "text": "A caller says they're my grandchild, in jail abroad, and need $3,000 in gift cards. Right now.",
+    "choices": [
+      { "label": "Send the gift cards", "emoji": "🎁", "outcomes": [{ "text": "It was a scam. My actual grandkids were at the mall. I am furious.", "tone": "bad", "effects": [{ "money": -3000 }, { "stat": "happiness", "d": [-8, -4] }] }] },
+      { "label": "Ask a question only family would know", "emoji": "🕵️", "outcomes": [{ "text": "I asked my dog's name. They said \"Grandpa.\" Nice try, buddy.", "tone": "good", "effects": [{ "stat": "smarts", "d": [1, 3] }, { "stat": "happiness", "d": [2, 4] }] }] }
+    ]
+  },
+  {
+    "id": "card-elder-reunion",
+    "tag": "Social", "title": "REUNION", "emoji": "🎊", "minAge": 65, "maxAge": 85, "once": true, "weight": 6,
+    "text": "My 50-year school reunion is this weekend.",
+    "choices": [
+      { "label": "Go and show off", "emoji": "😎", "outcomes": [
+        { "weight": 2, "text": "Turns out everyone peaked at different times. I'm peaking now.", "tone": "good", "effects": [{ "stat": "happiness", "d": [5, 10] }] },
+        { "weight": 1, "text": "Nobody recognized me. One guy called me by my sister's name.", "effects": [{ "stat": "happiness", "d": -3 }] }
+      ]},
+      { "label": "Skip it", "emoji": "🛋️", "outcomes": [{ "text": "I stayed home and watched a documentary about penguins. No regrets.", "effects": [{ "stress": -4 }] }] }
+    ]
+  },
+  {
+    "id": "card-elder-bucket-list",
+    "tag": "Life", "title": "BUCKET LIST", "emoji": "🪂", "minAge": 70, "once": true, "weight": 6,
+    "text": "I realized I've never jumped out of a plane. The clock is ticking, as they say.",
+    "choices": [
+      { "label": "Go skydiving", "emoji": "🪂", "if": [{ "value": "money", "gte": 400 }], "outcomes": [
+        { "weightBy": { "stat": "health", "per": 15 }, "weight": 1, "text": "I screamed the whole way down and then asked to go again. Legend.", "tone": "good", "effects": [{ "money": -400 }, { "stat": "happiness", "d": [10, 18] }] },
+        { "weight": 1, "text": "My hip did not enjoy the landing. My spirit did.", "tone": "bad", "effects": [{ "money": -400 }, { "stat": "health", "d": [-12, -5] }, { "stat": "happiness", "d": [4, 8] }] }
+      ]},
+      { "label": "Write it down for later", "emoji": "📝", "outcomes": [{ "text": "I added it to the list, right under \"learn the guitar\" (2nd attempt).", "effects": [{ "stat": "happiness", "d": -1 }] }] }
+    ]
+  },
+  {
+    "id": "card-any-lightning",
+    "tag": "Weird", "emoji": "⚡", "minAge": 8, "weight": 1, "once": true,
+    "text": "I was struck by lightning while checking the mail. I survived, and my hair has opinions now.",
+    "effects": [{ "stat": "health", "d": [-15, -6] }, { "stat": "looks", "d": [-3, 0] }, { "flag": "lightningSurvivor" }], "tone": "major"
+  },
+  {
+    "id": "card-any-karma-kindness",
+    "tag": "Kindness", "title": "A STRANGER IN NEED", "emoji": "🤲", "minAge": 10, "cooldown": 6, "weight": 5,
+    "text": "An old man dropped his groceries all over the street and nobody is helping.",
+    "choices": [
+      { "label": "Help him", "emoji": "🙌", "outcomes": [
+        { "weight": 3, "text": "I helped him gather everything. He gave me a lemon as payment. A good lemon.", "tone": "good", "effects": [{ "hidden": "karma", "d": [4, 8] }, { "stat": "happiness", "d": [2, 5] }] },
+        { "weight": 1, "text": "He turned out to be a retired millionaire. He gave me $500 for being decent.", "tone": "good", "effects": [{ "hidden": "karma", "d": [4, 8] }, { "money": 500 }] }
+      ]},
+      { "label": "Keep walking", "emoji": "🚶", "outcomes": [{ "text": "I kept walking. That lemon could have been mine.", "effects": [{ "hidden": "karma", "d": [-4, -2] }] }] }
+    ]
+  }
+]

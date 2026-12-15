@@ -1,6 +1,6 @@
 // Health, aging, diseases and natural death for the player.
 import { addStat, hooks, log } from "../core";
-import { mortality } from "../life";
+import { deathChance } from "../death";
 import { registerYearly } from "../registry";
 import { chance, int, pick } from "../rng";
 import type { Disease, GameState } from "../types";
@@ -77,6 +77,10 @@ export function treat(s: GameState, diseaseId: string, method: TreatMethod): { c
     addStat(s, "happiness", int(s, 2, 8));
     return { cured: true, text: `The treatment worked! My ${def.name.toLowerCase()} is gone.` };
   }
+  if (method === "witch" && chance(s, 0.01)) {
+    hooks.kill(s, "a witch doctor's 'remedy'");
+    return { cured: false, text: "The witch doctor's potion was... not medicine." };
+  }
   if (method === "witch" && chance(s, 0.4)) {
     addStat(s, "health", -int(s, 5, 20));
     return { cured: false, text: "The witch doctor rubbed something unholy on me. I feel worse." };
@@ -110,6 +114,28 @@ function healthYear(s: GameState) {
     }
   }
 
+  // stress: high stress grinds you down, and it slowly fades on its own
+  const st = p.stress ?? 0;
+  if (st >= 70) {
+    addStat(s, "happiness", -int(s, 1, 5));
+    addStat(s, "health", -int(s, 0, 3));
+    if (st >= 90 && chance(s, 0.25)) log(s, "I'm running on caffeine and spite. My stress is through the roof.", "bad");
+  }
+  p.stress = Math.max(0, Math.min(100, st - int(s, 3, 9)));
+
+  // untreated high blood pressure can cause a sudden stroke
+  if (p.diseases.some((d) => d.id === "bp") && chance(s, age > 60 ? 0.03 : 0.012)) {
+    hooks.kill(s, "a stroke (untreated high blood pressure)");
+    return;
+  }
+
+  // years of misery wear you down: rare serious illness after consecutive bad years
+  if (p.stats.health < 30 && p.stats.happiness < 30) p.flags.rundownYears = (Number(p.flags.rundownYears) || 0) + 1;
+  else delete p.flags.rundownYears;
+  if (Number(p.flags.rundownYears) >= 3 && chance(s, 0.25)) {
+    contract(s, pick(s, age > 40 ? ["heart", "cancer", "pneumonia"] : ["pneumonia", "depression", "insomnia"]));
+  }
+
   // catch something new
   const base = 0.12 + (age > 60 ? 0.1 : 0) + (p.stats.health < 40 ? 0.1 : 0);
   if (age >= 2 && chance(s, base)) {
@@ -127,20 +153,25 @@ function healthYear(s: GameState) {
   }
 
   // death checks
+  if (p.flags.immortal && p.stats.health <= 0) p.stats.health = 1;
   if (p.stats.health <= 0) {
     const fatal = p.diseases.find((d) => diseaseDef(d.id)?.fatal) ?? p.diseases[0];
     hooks.kill(s, fatal ? fatal.name.toLowerCase() : "health complications");
     return;
   }
   const le = countryById(p.country).lifeExpectancy;
-  let q = mortality(age, le);
-  if (age < 50) q = p.stats.health < 10 ? 0.15 : 0;
-  q *= p.stats.health < 25 ? 1.8 : p.stats.health > 80 ? 0.6 : 1;
-  q *= p.hidden.karma > 80 ? 0.8 : p.hidden.karma < 20 ? 1.2 : 1;
-  if (s.godMode && p.flags.immortal) q = 0;
+  let q = deathChance(age, p.stats.health, p.hidden.karma, le);
+  if (p.flags.immortal) q = 0;
   if (chance(s, q)) {
     const serious = p.diseases.find((d) => diseaseDef(d.id)?.fatal);
-    hooks.kill(s, serious ? serious.name.toLowerCase() : age >= 70 ? "old age" : pick(s, ["a heart attack", "a stroke", "an aneurysm"]));
+    const cause = serious
+      ? serious.name.toLowerCase()
+      : age >= 70
+        ? "old age"
+        : age < 18
+          ? pick(s, ["a sudden illness", "a freak accident"])
+          : pick(s, ["a heart attack", "a stroke", "an aneurysm"]);
+    hooks.kill(s, cause);
   }
 }
 

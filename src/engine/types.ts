@@ -237,6 +237,8 @@ export interface Player {
   avatar: { skin: number; hair: number };
   stats: Record<StatKey, number>;
   hidden: Record<HiddenKey, number>;
+  /** context bar 0-100: work/school/money pressure. High stress hurts happiness & health. */
+  stress: number;
   money: number;
   education: Education;
   career: Career | null;
@@ -361,6 +363,8 @@ export interface GameState {
   idCounter: number;
   godMode: boolean;
   settings: Settings;
+  /** how this life began, for "Try Again" (same seed, same options) */
+  origin?: { seed: number; opts: Record<string, unknown> };
   /** weekly challenge progress keyed by challenge id */
   challenge?: { id: string; done: string[] };
 }
@@ -383,6 +387,7 @@ export type Effect =
   | { npcStat: StatKey; d: Range }
   | { flag: string; value?: number | string | boolean }
   | { unflag: string }
+  | { stress: Range }
   | { fame: Range }
   | { followers: Range }
   | { prison: Range; crime: string }

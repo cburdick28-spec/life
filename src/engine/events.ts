@@ -120,8 +120,12 @@ export function runScheduled(s: GameState) {
   for (const d of due) {
     const def = EVENTS[d.eventId];
     if (!def) continue;
-    if (s.player.prison && !def.inPrison) continue;
-    queueEvent(s, d.eventId, d.npcId, d.vars ?? {});
+    if (s.player.prison && !def.inPrison) {
+      // try again after release
+      s.scheduled.push({ ...d, atAge: s.player.age + 1 });
+      continue;
+    }
+    if (queueEvent(s, d.eventId, d.npcId, d.vars ?? {})) s.player.flags.echoSeen = true;
   }
 }
 
@@ -150,6 +154,17 @@ export function eventText(def: EventDef, ctx: Ctx): string {
   return fillText(typeof def.text === "function" ? def.text(ctx) : def.text, ctx);
 }
 
+/**
+ * Karma quietly bends fate: high karma makes "good" outcomes likelier and "bad" ones rarer.
+ * karma 100 → good ×1.35, bad ×0.7. karma 0 → good ×0.7, bad ×1.35.
+ */
+export function karmaTilt(s: GameState, tone?: string): number {
+  const k = (s.player.hidden.karma - 50) / 50; // -1..1
+  if (tone === "good") return 1 + k * (k > 0 ? 0.35 : 0.3);
+  if (tone === "bad") return 1 - k * (k > 0 ? 0.3 : 0.35);
+  return 1;
+}
+
 /** Resolve the first queued popup with the given choice index. Mutates s. */
 export function resolveChoice(s: GameState, choiceIndex: number) {
   const cur = currentEvent(s);
@@ -162,12 +177,16 @@ export function resolveChoice(s: GameState, choiceIndex: number) {
   const choice = def.choices?.[choiceIndex];
   if (!choice) return;
   const outcome = pickWeighted(s, choice.outcomes, (o) => {
-    if (o.weight === undefined) return 1;
-    try {
-      return typeof o.weight === "number" ? o.weight : o.weight(ctx);
-    } catch {
-      return 0;
+    let w: number;
+    if (o.weight === undefined) w = 1;
+    else {
+      try {
+        w = typeof o.weight === "number" ? o.weight : o.weight(ctx);
+      } catch {
+        w = 0;
+      }
     }
+    return w * karmaTilt(s, o.tone);
   });
   if (!outcome) return;
   const text = fillText(typeof outcome.text === "function" ? outcome.text(ctx) : outcome.text, ctx);

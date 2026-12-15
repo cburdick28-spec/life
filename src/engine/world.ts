@@ -58,6 +58,11 @@ export const COUNTRIES: Country[] = [
   { id: "pt", name: "Portugal", flag: "🇵🇹", cities: ["Lisbon", "Porto", "Braga", "Coimbra", "Faro"], names: "portuguese", lifeExpectancy: 81, wealth: 0.55, tax: 0.28, freeHealth: true },
   { id: "ru", name: "Russia", flag: "🇷🇺", cities: ["Moscow", "Saint Petersburg", "Kazan", "Novosibirsk"], names: "russian", lifeExpectancy: 72, wealth: 0.35, tax: 0.13 },
   { id: "ca", name: "Canada", flag: "🇨🇦", cities: ["Toronto", "Vancouver", "Montreal", "Calgary", "Ottawa"], names: "anglo", lifeExpectancy: 82, wealth: 0.95, tax: 0.26, freeHealth: true },
+  { id: "mc", name: "Monaco", flag: "🇲🇨", cities: ["Monte Carlo", "La Condamine", "Fontvieille"], names: "french", lifeExpectancy: 86, wealth: 1.8, monarchy: true, tax: 0, freeHealth: true },
+  { id: "ch", name: "Switzerland", flag: "🇨🇭", cities: ["Zurich", "Geneva", "Basel", "Bern", "Lausanne", "Lucerne"], names: "german", lifeExpectancy: 84, wealth: 1.6, tax: 0.15, freeHealth: true },
+  { id: "lu", name: "Luxembourg", flag: "🇱🇺", cities: ["Luxembourg City", "Esch-sur-Alzette", "Differdange"], names: "french", lifeExpectancy: 83, wealth: 1.5, monarchy: true, tax: 0.22, freeHealth: true, freeUni: true },
+  { id: "ae", name: "United Arab Emirates", flag: "🇦🇪", cities: ["Dubai", "Abu Dhabi", "Sharjah"], names: "arabic", lifeExpectancy: 79, wealth: 1.3, monarchy: true, tax: 0 },
+  { id: "sg", name: "Singapore", flag: "🇸🇬", cities: ["Singapore"], names: "chinese", lifeExpectancy: 84, wealth: 1.35, tax: 0.12, freeHealth: true },
   { id: "au", name: "Australia", flag: "🇦🇺", cities: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"], names: "anglo", lifeExpectancy: 83, wealth: 1, tax: 0.27, freeHealth: true },
 ];
 
