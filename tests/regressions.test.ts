@@ -1,0 +1,62 @@
+// Regression tests for bugs found in the independent review.
+import { describe, expect, it } from "vitest";
+import { continueAsHeir, createLife, step } from "@/engine/game";
+import { createPerson } from "@/engine/core";
+import { actionState } from "@/engine/actions";
+import { murderTargetReason } from "@/systems/crime";
+import { hitmanReason } from "@/systems/mafia";
+import type { GameState } from "@/engine/types";
+
+function deadParentWithKid(): { s: GameState; kidId: string; exId: string; spouseId: string } {
+  const s = createLife({ seed: 321, gender: "male" });
+  s.player.age = 60;
+  const ex = createPerson(s, { role: "exspouse", gender: "female", age: 58 });
+  const spouse = createPerson(s, { role: "spouse", gender: "female", age: 50 });
+  const kid = createPerson(s, { role: "son", gender: "male", age: 9, meta: { otherParentId: ex.id } });
+  s.player.alive = false;
+  s.player.causeOfDeath = "test";
+  return { s, kidId: kid.id, exId: ex.id, spouseId: spouse.id };
+}
+
+describe("review regressions", () => {
+  it("heir's real other parent becomes mother; the new spouse becomes stepmother", () => {
+    const { s, kidId, exId, spouseId } = deadParentWithKid();
+    const next = continueAsHeir(s, kidId);
+    expect(next.people[exId].role).toBe("mother");
+    expect(next.people[spouseId].role).toBe("stepmother");
+  });
+
+  it("a minor heir never inherits a mortgage", () => {
+    const { s, kidId } = deadParentWithKid();
+    s.player.money = 1_000;
+    s.assets.push({ id: "h1", kind: "house", name: "House", emoji: "🏠", purchasePrice: 400_000, value: 420_000, condition: 80, yearBought: 2030, mortgage: { balance: 350_000, yearlyPayment: 20_000, yearsLeft: 20 }, meta: {} });
+    const next = continueAsHeir(s, kidId);
+    expect(next.assets.every((a) => !a.mortgage || a.mortgage.balance <= 0)).toBe(true);
+    expect(next.player.money).toBeGreaterThanOrEqual(0);
+  });
+
+  it("continueAsHeir does not mutate the old state", () => {
+    const { s, kidId } = deadParentWithKid();
+    const rng = s.rng;
+    continueAsHeir(s, kidId);
+    expect(s.rng).toBe(rng);
+  });
+
+  it("children can never be murder or hitman targets", () => {
+    const s = createLife({ seed: 9 });
+    s.player.age = 30;
+    s.player.money = 10_000_000;
+    const kid = createPerson(s, { role: "son", age: 6 });
+    expect(murderTargetReason(kid)).toBeTruthy();
+    expect(hitmanReason(s.player, kid)).toBeTruthy();
+  });
+
+  it("actions hidden by `when` can't be run directly", () => {
+    let s = createLife({ seed: 77 });
+    s = step(s, (d) => {
+      d.player.age = 30;
+      d.player.prison = { yearsLeft: 3, totalSentence: 3, security: "medium", crime: "test", respect: 0, escapeAttemptedThisYear: false, appealed: false };
+    });
+    expect(actionState(s, "fin-move-out").ok).toBe(false);
+  });
+});

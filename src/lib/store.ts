@@ -56,7 +56,7 @@ export const useGame = create<Store>((set, get) => ({
   ageUp: () => {
     const s = get().state;
     if (!s || s.dead || s.queue.length) return;
-    const snaps = [...get().snaps.filter((x) => x.age < s.player.age), makeSnapshot(s)];
+    const snaps = [...get().snaps.filter((x) => x.start || x.age < s.player.age), makeSnapshot(s)];
     set({
       snaps,
       state: step(s, (d) => {
@@ -104,6 +104,7 @@ export const useGame = create<Store>((set, get) => ({
     if (!challengeById(id)) return;
     const s = createLife({ seed: seedForChallenge(id, week) });
     s.challenge = { id, done: [], week };
+    if (s.origin) s.origin.opts.challenge = { id, week };
     set({ state: s, snaps: [], overlay: null });
     saveGame(s);
   },
@@ -120,11 +121,15 @@ export const useGame = create<Store>((set, get) => ({
     const s = get().state;
     if (!s) return;
     if (s.legacy.generation === 1 && s.origin) {
-      const { sealed, ...opts } = s.origin.opts as NewLifeOptions & { sealed?: boolean };
+      const { sealed, challenge, ...opts } = s.origin.opts as NewLifeOptions & { sealed?: boolean; challenge?: { id: string; week: number } };
+      if (challenge) {
+        get().startChallenge(challenge.id, challenge.week);
+        return;
+      }
       get().startLife({ ...opts, seed: s.origin.seed, settings: s.settings }, !!sealed);
       return;
     }
-    const first = get().snaps[0];
+    const first = get().snaps.find((x) => x.start) ?? get().snaps[0];
     if (!first) return;
     const next = restoreSnapshot(s, first);
     next.dead = null;
@@ -134,7 +139,9 @@ export const useGame = create<Store>((set, get) => ({
   continueAs: (heirId) => {
     const s = get().state;
     if (!s) return;
-    set({ state: continueAsHeir(s, heirId), snaps: [], overlay: null });
+    // run through step() so achievements/finalize apply to the new heir too
+    const next = step(continueAsHeir(s, heirId), () => {});
+    set({ state: next, snaps: [{ ...makeSnapshot(next), start: true }], overlay: null });
   },
 
   rewindTo: (snap) => {
@@ -145,7 +152,7 @@ export const useGame = create<Store>((set, get) => ({
     next.dead = null;
     // fresh luck: otherwise the replay would roll identical dice
     next.rng = Math.floor(Math.random() * 2 ** 31);
-    set({ state: next, snaps: get().snaps.filter((x) => x.age < snap.age), overlay: null });
+    set({ state: next, snaps: get().snaps.filter((x) => x.start || x.age < snap.age), overlay: null });
   },
 
   replace: (s, resetSnaps = false) => set((st) => ({ state: s, snaps: resetSnaps ? [] : st.snaps, overlay: null })),

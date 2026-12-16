@@ -73,6 +73,9 @@ export default function DeathScreen({
   const p = s.player;
   const [msg, setMsg] = useState("");
   const heirs = d.heirs.map((id) => s.people[id]).filter((x) => x && x.alive);
+  const namedHeir = typeof p.flags.willHeir === "string" ? p.flags.willHeir : "";
+  // a will naming someone who has died is void (estate splits evenly)
+  const will = namedHeir && heirs.some((h) => h.id === namedHeir) ? namedHeir : "";
 
   const share = async () => {
     try {
@@ -136,7 +139,9 @@ export default function DeathScreen({
                 key={h.id}
                 emoji={<Avatar gender={h.gender} age={h.age} size={40} />}
                 title={`Play as ${h.first}`}
-                subtitle={`${h.gender === "male" ? "Son" : "Daughter"} · age ${h.age}${h.jobTitle ? ` · ${h.jobTitle}` : ""}`}
+                subtitle={`${h.gender === "male" ? "Son" : "Daughter"} · age ${h.age}${h.jobTitle ? ` · ${h.jobTitle}` : ""}${
+                  will && will !== "" ? (will === h.id ? " · 📜 inherits everything" : " · not in the will (inherits nothing)") : ""
+                }`}
                 onClick={() => onContinue(h.id)}
               />
             ))

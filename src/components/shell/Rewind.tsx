@@ -7,7 +7,7 @@ import { Btn, Empty, Modal, Row, Section, Sheet } from "@/components/ui";
 
 export default function Rewind({ s, snaps, onClose, onRewind }: { s: GameState; snaps: Snapshot[]; onClose: () => void; onRewind: (snap: Snapshot) => void }) {
   const [pick, setPick] = useState<Snapshot | null>(null);
-  const list = snaps.filter((x) => x.age < s.player.age || (s.dead && x.age <= s.player.age)).slice().reverse();
+  const list = snaps.filter((x) => !x.start).filter((x) => x.age < s.player.age || (s.dead && x.age <= s.player.age)).slice().reverse();
   return (
     <>
       <Sheet title="Rewind" emoji="⏪" onClose={onClose}>

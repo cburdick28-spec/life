@@ -6,7 +6,7 @@ import { Avatar, Empty, Row, Section } from "@/components/ui";
 
 export function targetsOf(s: GameState): Person[] {
   return Object.values(s.people)
-    .filter((p) => p.alive && p.role !== "pet")
+    .filter((p) => p.alive && p.role !== "pet" && p.age >= 16)
     .sort((a, b) => a.role.localeCompare(b.role) || a.first.localeCompare(b.first));
 }
 

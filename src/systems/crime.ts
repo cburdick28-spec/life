@@ -592,6 +592,7 @@ export function murderTargetReason(npc: Person | undefined): string | false {
   if (!npc) return "Pick someone";
   if (!npc.alive) return "Already gone";
   if (npc.role === "pet") return "Absolutely not";
+  if (npc.age < 16) return "Not a kid. Never.";
   return false;
 }
 

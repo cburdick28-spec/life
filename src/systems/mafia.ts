@@ -266,6 +266,7 @@ export function hitmanReason(p: Player, npc: Person | undefined): string | false
   if (!npc) return "Pick a target";
   if (!npc.alive) return "Already gone";
   if (npc.role === "pet") return "Absolutely not";
+  if (npc.age < 16) return "Not a kid. Never.";
   if (p.money < hitmanCost(p)) return `Need ${fmtMoney(hitmanCost(p))}`;
   return false;
 }

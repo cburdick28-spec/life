@@ -14,6 +14,11 @@ export function actionState(s: GameState, id: string, npcId?: string): { ok: boo
   if (a.minAge !== undefined && s.player.age < a.minAge) return { ok: false, reason: `Age ${a.minAge}+` };
   if (a.maxAge !== undefined && s.player.age > a.maxAge) return { ok: false, reason: "Too old" };
   if (a.perYear !== undefined && used(s, keyOf(id, npcId)) >= a.perYear) return { ok: false, reason: "Done for this year" };
+  try {
+    if (a.when && !a.when(ctx)) return { ok: false, reason: "Not available right now" };
+  } catch {
+    return { ok: false, reason: "Unavailable" };
+  }
   let dis: string | false | undefined;
   try {
     dis = a.disabled?.(ctx);

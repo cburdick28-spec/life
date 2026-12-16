@@ -157,7 +157,8 @@ function stageForAge(age: number): SchoolStage {
 export function continueAsHeir(old: GameState, heirId: string): GameState {
   const heir = old.people[heirId];
   if (!heir || !heir.alive) throw new Error("Heir not available");
-  const s = emptyState(int(old, 1, 2 ** 31 - 1));
+  // derive the new seed without touching the old state (it may be the live, immutable store state)
+  const s = emptyState(((old.seed ^ Math.imul(old.legacy.generation + 1, 2654435761)) + old.idCounter) >>> 0 || 1);
   s.settings = { ...old.settings };
   s.year = old.year;
   s.idCounter = old.idCounter;
@@ -252,12 +253,21 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   const add = (p: Person, role: Person["role"]) => {
     s.people[p.id] = { ...p, role, meta: { ...p.meta }, stats: { ...p.stats } };
   };
+  const otherParentId = typeof heir.meta.otherParentId === "string" ? heir.meta.otherParentId : undefined;
   for (const p of Object.values(old.people)) {
     if (p.id === heirId) continue;
+    // the heir's actual other parent, whatever they are to the old player now (spouse, ex, partner...)
+    if (otherParentId && p.id === otherParentId) {
+      add(p, p.gender === "male" ? "father" : "mother");
+      continue;
+    }
     switch (p.role) {
       case "spouse":
       case "exspouse":
-        if (!p.meta.notParent) add(p, p.gender === "male" ? "father" : "mother");
+        if (otherParentId) {
+          // someone the old player married who isn't the heir's parent
+          if (p.role === "spouse" && p.alive) add(p, p.gender === "male" ? "stepfather" : "stepmother");
+        } else if (!p.meta.notParent) add(p, p.gender === "male" ? "father" : "mother");
         break;
       case "son":
       case "daughter":
@@ -307,6 +317,20 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   if (!willHeir || willHeir === heirId) {
     s.assets = old.assets.map((a) => ({ ...a, meta: { ...a.meta }, rental: a.rental ? { ...a.rental } : undefined, mortgage: a.mortgage ? { ...a.mortgage } : undefined }));
     s.holdings = old.holdings.map((h) => ({ ...h }));
+    // a minor can't carry a mortgage: the estate pays it off, or the house is sold to cover it
+    if (heir.age < 18) {
+      for (const a of [...s.assets]) {
+        if (!a.mortgage || a.mortgage.balance <= 0) continue;
+        const bal = a.mortgage.balance;
+        if (s.player.money >= bal) {
+          s.player.money -= bal;
+          a.mortgage = undefined;
+        } else {
+          s.player.money += Math.max(0, a.value - bal);
+          s.assets = s.assets.filter((x) => x.id !== a.id);
+        }
+      }
+    }
     // the private museum & its collection pass down too
     for (const [k, v] of Object.entries(oldP.flags)) if (k.startsWith("museum")) s.player.flags[k] = v;
   }

@@ -2,6 +2,7 @@
 // Creator Mode: free, always-on editor for yourself and every NPC. Any edit seals the life.
 import { useState } from "react";
 import { TALENTS } from "@/engine/state";
+import { releaseFromPrison } from "@/systems/prison";
 import { clamp, fmtMoney, fullName, log, roleLabel } from "@/engine/core";
 import { HIDDEN_KEYS, STAT_KEYS, type GameState, type HiddenKey, type Sexuality, type StatKey } from "@/engine/types";
 import { Avatar, Btn, Empty, Pill, Row, Section, Sheet, Tabs, type PanelProps } from "@/components/ui";
@@ -145,7 +146,7 @@ export default function CreatorMode({ s, act, close }: PanelProps) {
             <Row emoji="♾️" title={p.flags.immortal ? "Immortality: ON" : "Immortality: OFF"} subtitle="Nothing can kill you" onClick={() => act((d) => { if (d.player.flags.immortal) delete d.player.flags.immortal; else d.player.flags.immortal = true; seal(d); })} />
             <Row emoji="💊" title="Cure all illnesses" disabled={!p.diseases.length} reason={p.diseases.length ? undefined : "You're healthy"} onClick={() => act((d) => { d.player.diseases = []; seal(d); log(d, "Every illness I had vanished overnight. Doctors are baffled.", "good"); })} />
             <Row emoji="🧼" title="Wipe criminal record" disabled={!p.criminalRecord.length} reason={p.criminalRecord.length ? undefined : "Clean record"} onClick={() => act((d) => { d.player.criminalRecord = []; d.player.wanted = 0; seal(d); })} />
-            <Row emoji="🔓" title="Walk out of prison" disabled={!p.prison} reason={p.prison ? undefined : "Not in prison"} onClick={() => act((d) => { d.player.prison = null; delete d.player.flags.fugitive; seal(d); log(d, "The cell door just… opened. Nobody stopped me.", "major"); })} />
+            <Row emoji="🔓" title="Walk out of prison" disabled={!p.prison} reason={p.prison ? undefined : "Not in prison"} onClick={() => act((d) => { releaseFromPrison(d, "pardon"); d.player.prison = null; delete d.player.flags.fugitive; seal(d); log(d, "The cell door just… opened. Nobody stopped me.", "major"); })} />
             <Row emoji="👑" title="Make me royalty" disabled={!!p.royalty} reason={p.royalty ? "Already royal" : undefined} onClick={() => act((d) => { d.player.royalty = { title: d.player.gender === "male" ? "Prince" : "Princess", country: d.player.country, respect: 60, onThrone: false, heirRank: 1 }; seal(d); log(d, "Turns out I'm secretly royal. Long story.", "major"); })} />
           </Section>
         </>

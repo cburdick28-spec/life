@@ -10,6 +10,8 @@ export interface Snapshot {
   age: number;
   year: number;
   logLen: number;
+  /** the very start of an heir's life (kept for Try Again; never trimmed) */
+  start?: boolean;
   /** state without the journal (journal is append-only, so we just truncate it on restore) */
   state: Omit<GameState, "log">;
 }
@@ -75,8 +77,12 @@ export function loadSnaps(): Snapshot[] {
 }
 
 export function saveSnaps(snaps: Snapshot[]) {
-  let list = snaps.slice(-MAX_SNAPS);
-  while (list.length && !safeSet(SNAP_KEY, JSON.stringify(list))) list = list.slice(Math.ceil(list.length / 4));
+  const start = snaps.filter((x) => x.start);
+  let rest = snaps.filter((x) => !x.start).slice(-MAX_SNAPS);
+  while (!safeSet(SNAP_KEY, JSON.stringify([...start, ...rest]))) {
+    if (!rest.length) break;
+    rest = rest.slice(Math.ceil(rest.length / 4));
+  }
 }
 
 export function makeSnapshot(s: GameState): Snapshot {

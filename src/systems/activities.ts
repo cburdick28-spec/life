@@ -4,6 +4,7 @@
 //
 // Money policy: activities never put me into debt. If I can't cover the cost, the row is disabled ("Need $X").
 // Kids: under 18 my parents cover the small stuff (gym, classes, haircuts, doctor visits).
+import { endCareer } from "@/systems/career";
 import { addMoney, bump, clamp, count, counter, createPerson, currentYearLog, fmtMoney, friends, hooks, log, used } from "@/engine/core";
 import { notify, result } from "@/engine/effects";
 import { registerActions, registerYearly } from "@/engine/registry";
@@ -1670,7 +1671,10 @@ reg([
       count(s, "emigrations");
       p.flags.emigratedAge = p.age;
       let jobLine = "";
-      if (p.career && !p.career.track) {
+      if (p.career?.track && ["politics", "military", "royalty", "hustle", "astronaut"].includes(p.career.track)) {
+        jobLine = ` I had to give up my post as ${p.career.title.toLowerCase()}. You can't hold office from abroad.`;
+        endCareer(s, "quit");
+      } else if (p.career && !p.career.track) {
         if (chance(s, 0.4)) jobLine = " My company agreed to transfer me. Smooth.";
         else {
           jobLine = ` I had to leave my job as a ${p.career.title.toLowerCase()} behind.`;
