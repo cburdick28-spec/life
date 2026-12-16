@@ -1854,7 +1854,15 @@ registerActions([
 
 export function careerLabel(p: Player): string {
   const c = p.career;
-  if (!c) return p.retired ? "Retired" : "Unemployed";
+  if (!c) {
+    if (p.retired) return "Retired";
+    if (p.prison) return "Incarcerated";
+    const st = p.education.stage;
+    if (st === "university" || st === "grad") return "Full-time student";
+    if (st === "preschool" || st === "elementary" || st === "middle" || st === "high") return "Student";
+    if (p.age < 5) return "Professional baby";
+    return "Unemployed";
+  }
   return `${c.title}${c.company ? ` · ${c.company}` : ""}`;
 }
 

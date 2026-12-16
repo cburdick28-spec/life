@@ -1230,10 +1230,12 @@ function fameYear(s: GameState) {
     if (posts > 0) {
       const growth = Math.round(f.followers * (int(s, 3, 18) / 100) * Math.min(posts, 6) / 3 + posts * int(s, 10, 150) * (1 + p.stats.looks / 100 + p.hidden.charisma / 100));
       addFollowers(s, growth);
-    } else if (!inFameCareer && f.fame < 30) {
-      addFollowers(s, -Math.round(f.followers * (int(s, 3, 12) / 100)));
+    } else if (!inFameCareer) {
+      // inactive accounts bleed followers (stars fade slower)
+      addFollowers(s, -Math.round(f.followers * (int(s, f.fame >= 50 ? 1 : 3, f.fame >= 50 ? 6 : 12) / 100)));
     }
-    if (f.fame >= 20) addFollowers(s, Math.round(f.fame * f.fame * int(s, 10, 120)));
+    // fame snowballs only while you're actually doing something with it (career or posting)
+    if (f.fame >= 20 && (inFameCareer || posts > 0)) addFollowers(s, Math.round(f.fame * f.fame * int(s, 10, 120)));
   }
   // fame drift
   const fromFollowers = fameFromFollowers(f.followers);
