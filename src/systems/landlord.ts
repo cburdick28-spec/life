@@ -1,10 +1,11 @@
 // System module: landlord (Property Manager). Rent out houses to tenant NPCs, run background checks,
 // set rent, handle late rent / squatters / damage / evictions, add amenities, and file a yearly report.
-import { bump, clamp, count, createPerson, ctxOf, fmtMoney, log, notify, result, used } from "../core";
-import { registerYearly } from "../registry";
-import { chance, int, nextRaw, pick } from "../rng";
-import type { Asset, Gender, GameState, Person } from "../types";
-import { NAMES, countryById, surnameFor } from "../world";
+import { bump, clamp, count, createPerson, ctxOf, fmtMoney, log, used } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerYearly } from "@/engine/registry";
+import { chance, int, nextRaw, pick } from "@/engine/rng";
+import type { Asset, Gender, GameState, Person } from "@/engine/types";
+import { NAMES, countryById, surnameFor } from "@/engine/world";
 import { addStress, baseOf, fin, gain, manageBlock, pay, roundNice, seeded, setBase, wealthOf, within } from "./money";
 
 export interface Applicant {

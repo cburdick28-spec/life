@@ -1,12 +1,6 @@
 // Event engine: picking random yearly events, queueing popups, resolving choices.
-import {
-  applyEffects,
-  ctxOf,
-  fillText,
-  log,
-  nextId,
-  pickNpc,
-} from "./core";
+import { ctxOf, fillText, log, nextId, pickNpc } from "./core";
+import { applyEffects } from "./effects";
 import { EVENTS } from "./registry";
 import { int, pickWeighted } from "./rng";
 import type { ChoiceDef, Ctx, EventDef, GameState, PendingEvent, Person } from "./types";

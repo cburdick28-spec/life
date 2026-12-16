@@ -1,6 +1,6 @@
 "use client";
 import type { GameState } from "@/engine/types";
-import { secondWindReady, takeSecondWind } from "@/engine/systems/health";
+import { secondWindReady, takeSecondWind } from "@/systems/health";
 import { Row, Section, Sheet } from "@/components/ui";
 import type { Overlay } from "@/lib/store";
 

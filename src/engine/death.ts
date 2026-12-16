@@ -1,6 +1,6 @@
 // Death summary, legacy badges (our version of ribbons), and continuing as an heir.
 import { counter, fullName, netWorth, peopleByRole } from "./core";
-import { emptyState } from "./create";
+import { emptyState } from "./state";
 import { int, nextRaw } from "./rng";
 import type { AncestorSummary, DeathSummary, GameState, Person, Player, SchoolStage } from "./types";
 

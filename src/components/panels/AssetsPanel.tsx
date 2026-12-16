@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Sheet, cx, type PanelProps } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { trueNetWorth } from "@/engine/systems/money";
-import { businesses } from "@/engine/systems/business";
+import { trueNetWorth } from "@/systems/money";
+import { businesses } from "@/systems/business";
 import AssetDetail from "@/components/assets/AssetDetail";
 import AtticTab from "@/components/assets/AtticTab";
 import BackRoomTab from "@/components/assets/BackRoomTab";

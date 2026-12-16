@@ -20,8 +20,8 @@ import {
   placeBid,
   toggleDisplay,
   type Lot,
-} from "@/engine/systems/heirlooms";
-import { manageBlock } from "@/engine/systems/money";
+} from "@/systems/heirlooms";
+import { manageBlock } from "@/systems/money";
 import { Card, Note, OddsPill, StatTile } from "./kit";
 
 export default function BackRoomTab({ s, act, onOpen }: PanelProps & { onOpen: (id: string) => void }) {

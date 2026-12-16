@@ -1,10 +1,11 @@
 // System module: market. Fictional stocks, an index fund, bonds and two cryptos.
 // Prices move once a year (drift + volatility + rare crashes/booms), never reach zero,
 // and split / reverse-split to stay in a readable range.
-import { bump, count, ctxOf, fmtMoney, log, notify, result, used } from "../core";
-import { registerActions, registerYearly } from "../registry";
-import { chance, gauss, nextRaw, pick } from "../rng";
-import type { GameState, Holding, Stock } from "../types";
+import { bump, count, ctxOf, fmtMoney, log, used } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerActions, registerYearly } from "@/engine/registry";
+import { chance, gauss, nextRaw, pick } from "@/engine/rng";
+import type { GameState, Holding, Stock } from "@/engine/types";
 import { fin, karmaLuck, manageBlock, seeded, wealthOf, within } from "./money";
 
 export type SecurityKind = "stock" | "index" | "bond" | "crypto" | "ipo";

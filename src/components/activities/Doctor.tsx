@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Bar, Empty, Pill, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { PROVIDERS, cureChance, isMental } from "@/engine/systems/activities";
-import { diseaseDef } from "@/engine/systems/health";
+import { PROVIDERS, cureChance, isMental } from "@/systems/activities";
+import { diseaseDef } from "@/systems/health";
 import { countryById } from "@/engine/world";
 import { ActRows, Fx, Hero } from "./kit";
-import { costOf } from "@/engine/systems/activities";
+import { costOf } from "@/systems/activities";
 
 export default function Doctor({ s, act }: PanelProps) {
   const p = s.player;

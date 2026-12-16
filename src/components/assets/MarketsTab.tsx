@@ -19,7 +19,7 @@ import {
   sellStock,
   tradeBlock,
   type SecurityKind,
-} from "@/engine/systems/market";
+} from "@/systems/market";
 import { Card, Note, Sparkline, StatTile, pctText } from "./kit";
 
 const GROUPS: { title: string; kinds: SecurityKind[] }[] = [

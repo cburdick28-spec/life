@@ -2,7 +2,7 @@
 import { clamp, createPerson, log, peopleByRole } from "@/engine/core";
 import { registerEvents } from "@/engine/registry";
 import { int } from "@/engine/rng";
-import { mobFamily } from "@/engine/systems/mafia";
+import { mobFamily } from "@/systems/mafia";
 import {
   PRISON_CREWS,
   addBehavior,
@@ -14,7 +14,7 @@ import {
   fightOdds,
   isLife,
   releaseFromPrison,
-} from "@/engine/systems/prison";
+} from "@/systems/prison";
 import type { Ctx, Effect, EventDef } from "@/engine/types";
 
 const fn = (f: (ctx: Ctx) => void): Effect => ({ fn: f });

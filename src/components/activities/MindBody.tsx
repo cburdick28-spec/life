@@ -2,7 +2,7 @@
 // Mind & Body: gym, walks, movies, marathons, meditation, martial arts, library, yoga, diets, spa, extreme sports.
 import { Bar, Pill, type PanelProps } from "@/components/ui";
 import { counter } from "@/engine/core";
-import { BELTS, BELT_EMOJI, beltIndex } from "@/engine/systems/activities";
+import { BELTS, BELT_EMOJI, beltIndex } from "@/systems/activities";
 import { ActRows, Fx, Hero } from "./kit";
 
 export default function MindBody({ s, act }: PanelProps) {

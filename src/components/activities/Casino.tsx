@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Btn, Money, Pill, Section, Tabs, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter, fmtMoney } from "@/engine/core";
-import { HORSES, HORSE_MIN_BET, horseWinChance } from "@/engine/systems/activities";
+import { HORSES, HORSE_MIN_BET, horseWinChance } from "@/systems/activities";
 import Blackjack from "@/components/minigames/Blackjack";
 import Roulette from "@/components/minigames/Roulette";
 import Slots from "@/components/minigames/Slots";

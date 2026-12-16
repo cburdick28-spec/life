@@ -2,11 +2,12 @@
 // State lives in player.flags (all primitives):
 //   mvName, mvDoctrines ("id,id"), mvFollowers, mvDevotion (0-100), mvScandal (0-100),
 //   mvCommune (0-4), mvYears, mvNameOpts ("a|b|c"), mvDocOpts ("id,id,id,id"), movementsFounded (lifetime)
-import { addMoney, clamp, count, fmtMoney, log, notify, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick, rand, shuffle } from "../rng";
-import type { ActionDef, Ctx, GameState, Player } from "../types";
+import { addMoney, clamp, count, fmtMoney, log } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick, rand, shuffle } from "@/engine/rng";
+import type { ActionDef, Ctx, GameState, Player } from "@/engine/types";
 
 // ---------------------------------------------------------------------
 // data

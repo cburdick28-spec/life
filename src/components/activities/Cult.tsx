@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bar, Btn, Empty, Pill, Section, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { COMMUNES, DOCTRINES, FOUNDING_COST, RITUALS, donationsFor, foundingOptions, movementOf } from "@/engine/systems/cult";
+import { COMMUNES, DOCTRINES, FOUNDING_COST, RITUALS, donationsFor, foundingOptions, movementOf } from "@/systems/cult";
 import { ActRow, Chip, Fx, Hero, actionById } from "./kit";
 
 function Founding({ s, act }: Pick<PanelProps, "s" | "act">) {

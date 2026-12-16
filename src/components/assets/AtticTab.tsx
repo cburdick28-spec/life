@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Empty, Money, Pill, Row, Section, cx, type PanelProps } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { ATTIC_BOXES, RARITY_LABEL, atticBlock, heirloomEstimate, localDay, rarityOdds, searchAttic, type Rarity } from "@/engine/systems/heirlooms";
+import { ATTIC_BOXES, RARITY_LABEL, atticBlock, heirloomEstimate, localDay, rarityOdds, searchAttic, type Rarity } from "@/systems/heirlooms";
 import { CondDot, Note, useToday } from "./kit";
 
 const RARITY_STYLE: Record<Rarity, string> = {

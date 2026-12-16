@@ -3,7 +3,7 @@
 import { Btn, Money, Pill, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter, fmtMoney } from "@/engine/core";
-import { DRAW_PRICE, DRAW_TIERS, JACKPOT_ODDS, POOL_BUYIN, POOL_TICKETS, SCRATCH_PRICE, SCRATCH_TIERS, jackpotOf } from "@/engine/systems/lottery";
+import { DRAW_PRICE, DRAW_TIERS, JACKPOT_ODDS, POOL_BUYIN, POOL_TICKETS, SCRATCH_PRICE, SCRATCH_TIERS, jackpotOf } from "@/systems/lottery";
 import { ActRow, Fx, actionById } from "./kit";
 
 const oneIn = (p: number) => `1 in ${Math.round(1 / p).toLocaleString("en-US")}`;

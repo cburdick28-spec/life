@@ -15,7 +15,7 @@ import {
   inK12,
   isStudent,
   schoolNpcs,
-} from "@/engine/systems/education";
+} from "@/systems/education";
 import {
   JOBS,
   TRACKS,
@@ -27,9 +27,9 @@ import {
   promote,
   retire,
   workNpcs,
-} from "@/engine/systems/career";
-import { reigningMonarchs } from "@/engine/systems/royalty";
-import { sendToPrison } from "@/engine/systems/prison";
+} from "@/systems/career";
+import { reigningMonarchs } from "@/systems/royalty";
+import { sendToPrison } from "@/systems/prison";
 
 const sys = (id: string) => {
   const y = YEARLY.find((x) => x.id === id);

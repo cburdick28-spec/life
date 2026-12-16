@@ -1,7 +1,7 @@
 "use client";
 // Title screen + new life setup (random, custom, and free Creator options).
 import { useEffect, useState } from "react";
-import { TALENTS, type NewLifeOptions, type Wealth } from "@/engine/create";
+import { TALENTS, type NewLifeOptions, type Wealth } from "@/engine/state";
 import { fmtMoney } from "@/engine/core";
 import type { Gender, HiddenKey, Sexuality, StatKey } from "@/engine/types";
 import { COUNTRIES, countryById } from "@/engine/world";

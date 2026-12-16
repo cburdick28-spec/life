@@ -1,6 +1,6 @@
 // Prison escape maze: pure logic (no React, no GameState). Walls sit BETWEEN cells.
 // The guard takes two greedy steps for every one of mine, so it can be lured into dead ends.
-import { int, nextRaw } from "../rng";
+import { int, nextRaw } from "@/engine/rng";
 
 export const N = 1;
 export const E = 2;

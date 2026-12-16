@@ -4,8 +4,8 @@ import { clamp, fmtMoney } from "@/engine/core";
 import { registerEvents } from "@/engine/registry";
 import { roll } from "@/engine/rng";
 import type { Ctx, Effect, Player, Range } from "@/engine/types";
-import { addStress, dismissNpcs } from "@/engine/systems/education";
-import { endCareer, fireFromJob, promote, retire } from "@/engine/systems/career";
+import { addStress, dismissNpcs } from "@/systems/education";
+import { endCareer, fireFromJob, promote, retire } from "@/systems/career";
 
 const CUSTOMER_JOBS = ["cashier", "sales", "server", "linecook", "callcenter", "receptionist", "stylist", "dealer", "teller", "realtor"];
 const job = (p: Player) => !!p.career && !p.career.track && !p.prison;

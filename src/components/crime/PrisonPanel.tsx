@@ -5,7 +5,7 @@ import PrisonEscapeGame from "@/components/minigames/PrisonEscapeGame";
 import { Bar, Btn, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { MAZE_SIZE } from "@/engine/systems/maze";
+import { MAZE_SIZE } from "@/systems/maze";
 import {
   APPEAL_TIERS,
   appealOdds,
@@ -21,7 +21,7 @@ import {
   sentenceLabel,
   snitchOdds,
   type AppealTier,
-} from "@/engine/systems/prison";
+} from "@/systems/prison";
 
 const pct = (x: number) => Math.round(x * 100);
 

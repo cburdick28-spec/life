@@ -16,7 +16,7 @@ import {
   verdictText,
   type Defense,
   type GetawayId,
-} from "@/engine/systems/crime";
+} from "@/systems/crime";
 import {
   FAMILIES,
   coupOdds,
@@ -28,8 +28,8 @@ import {
   mobLoyalty,
   mobRank,
   promote,
-} from "@/engine/systems/mafia";
-import { LIFE, addStress } from "@/engine/systems/prison";
+} from "@/systems/mafia";
+import { LIFE, addStress } from "@/systems/prison";
 import type { ChoiceDef, Ctx, Effect, EventDef, OutcomeDef } from "@/engine/types";
 
 const num = (ctx: Ctx, k: string) => Number(ctx.vars[k]) || 0;

@@ -3,7 +3,7 @@
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
 import { Empty, Pill, Row, Section, type PanelProps } from "@/components/ui";
-import { ADOPTION_TIERS, FERT_COSTS, SURROGACY_ODDS, babyOnTheWay, conceptionOdds, currentPartner, ivfOdds, pct } from "@/engine/systems/relationships";
+import { ADOPTION_TIERS, FERT_COSTS, SURROGACY_ODDS, babyOnTheWay, conceptionOdds, currentPartner, ivfOdds, pct } from "@/systems/relationships";
 
 export default function FertilityPanel({ s, act }: PanelProps) {
   const p = s.player;

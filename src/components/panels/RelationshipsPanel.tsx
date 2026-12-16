@@ -7,8 +7,8 @@ import { fmtMoney, fullName } from "@/engine/core";
 import type { GameState, Person } from "@/engine/types";
 import { Avatar, Bar, Btn, Empty, Pill, Row, Section, Sheet, cx, type PanelProps } from "@/components/ui";
 import RelActions from "@/components/relationships/RelActions";
-import { groupsFor, myKids, personBlurb, relCategory, relLabel, skinFor, type RelCategory } from "@/engine/systems/relationships";
-import { petEmoji } from "@/engine/systems/pets";
+import { groupsFor, myKids, personBlurb, relCategory, relLabel, skinFor, type RelCategory } from "@/systems/relationships";
+import { petEmoji } from "@/systems/pets";
 
 const SECTIONS: { id: RelCategory; title: string }[] = [
   { id: "romantic", title: "Partner" },

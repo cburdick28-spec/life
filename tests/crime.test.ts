@@ -13,7 +13,7 @@ import {
   escapeSucceeded,
   releaseFromPrison,
   sendToPrison,
-} from "@/engine/systems/prison";
+} from "@/systems/prison";
 import {
   adjustSentence,
   arrest,
@@ -26,10 +26,10 @@ import {
   payFine,
   recapture,
   trialOdds,
-} from "@/engine/systems/crime";
-import { FAMILIES, enterWitsec, joinFamily, mobRank, promote, promotionReq } from "@/engine/systems/mafia";
-import { E, N, S, W, escapeMove, generateMaze, guardStep, guardTurn, solveEscape, startEscape, type Maze } from "@/engine/systems/maze";
-import { bfsGrid, burglaryStep, generateBurglary, tileAt, walkable } from "@/engine/systems/burglaryMap";
+} from "@/systems/crime";
+import { FAMILIES, enterWitsec, joinFamily, mobRank, promote, promotionReq } from "@/systems/mafia";
+import { E, N, S, W, escapeMove, generateMaze, guardStep, guardTurn, solveEscape, startEscape, type Maze } from "@/systems/maze";
+import { bfsGrid, burglaryStep, generateBurglary, tileAt, walkable } from "@/systems/burglaryMap";
 
 function adult(seed = 7, age = 25): GameState {
   const s = createLife({ seed });

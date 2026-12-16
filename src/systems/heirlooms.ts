@@ -1,9 +1,10 @@
 // System module: heirlooms (the Attic) + the Back Room (yearly collectible auctions and a private museum).
 // The attic can be searched once per real-world day; the UI passes today's local date string in.
-import { bump, clamp, count, ctxOf, fmtMoney, log, nextId, notify, result, used } from "../core";
-import { registerYearly } from "../registry";
-import { chance, int, nextRaw, pick, pickWeighted } from "../rng";
-import type { Asset, GameState } from "../types";
+import { bump, clamp, count, ctxOf, fmtMoney, log, nextId, used } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerYearly } from "@/engine/registry";
+import { chance, int, nextRaw, pick, pickWeighted } from "@/engine/rng";
+import type { Asset, GameState } from "@/engine/types";
 import { baseOf, fin, gain, karmaLuck, manageBlock, pay, refreshValue, roundNice, seeded, setBase, wealthOf, within } from "./money";
 
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";

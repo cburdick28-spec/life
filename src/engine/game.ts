@@ -1,9 +1,9 @@
 // Public engine facade used by the UI. Every mutation goes through `step`:
 // Immer draft → mutate → finalize. Unchanged branches are shared (fast), changed ones are new.
 import { produce, setAutoFreeze } from "immer";
-import "./systems"; // registers all yearly systems, actions
+import "@/systems"; // registers all yearly systems, actions
 import "../content"; // registers all events, achievements
-import { checkAchievements } from "./life";
+import { checkAchievements } from "./ageUp";
 import { buildDeathSummary } from "./death";
 import { progressChallenge } from "../content/challenges";
 import type { GameState } from "./types";
@@ -11,8 +11,8 @@ import type { GameState } from "./types";
 // Saves are plain JSON and the engine only mutates inside `step`, so we skip deep-freezing for speed.
 setAutoFreeze(false);
 
-export { ageUp } from "./life";
-export { createLife } from "./create";
+export { ageUp } from "./ageUp";
+export { createLife } from "./state";
 export { continueAsHeir } from "./death";
 export { resolveChoice, currentEvent, visibleChoices, eventText, queueEvent } from "./events";
 

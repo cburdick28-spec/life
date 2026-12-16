@@ -5,8 +5,8 @@ import { addStat, clamp, count, fmtMoney } from "@/engine/core";
 import { registerEvents } from "@/engine/registry";
 import { int, nextRaw } from "@/engine/rng";
 import type { Ctx, EventDef } from "@/engine/types";
-import { addStress, fin, gain, incomeOf, karmaLuck, pay, roundNice, wealthOf } from "@/engine/systems/money";
-import { ensureMarket, portfolioValue, sellStock } from "@/engine/systems/market";
+import { addStress, fin, gain, incomeOf, karmaLuck, pay, roundNice, wealthOf } from "@/systems/money";
+import { ensureMarket, portfolioValue, sellStock } from "@/systems/market";
 
 /** Store a money amount in vars (number + formatted text). */
 function setAmt(ctx: Ctx, key: string, n: number) {

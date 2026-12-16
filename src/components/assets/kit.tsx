@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { cx } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { localDay } from "@/engine/systems/heirlooms";
+import { localDay } from "@/systems/heirlooms";
 import type { Asset, GameState } from "@/engine/types";
 
 export type AssetsAct = (fn: (s: GameState) => void) => void;

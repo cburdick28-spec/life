@@ -1,10 +1,10 @@
 // Health, aging, diseases and natural death for the player.
-import { addStat, hooks, log } from "../core";
-import { deathChance } from "../death";
-import { registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { Disease, GameState } from "../types";
-import { countryById } from "../world";
+import { addStat, hooks, log } from "@/engine/core";
+import { deathChance } from "@/engine/death";
+import { registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { Disease, GameState } from "@/engine/types";
+import { countryById } from "@/engine/world";
 
 export interface DiseaseDef {
   id: string;

@@ -28,8 +28,8 @@ import {
   startupCost,
   valuation,
   wageOf,
-} from "@/engine/systems/business";
-import { manageBlock } from "@/engine/systems/money";
+} from "@/systems/business";
+import { manageBlock } from "@/systems/money";
 import { Card, StatTile } from "./kit";
 
 export default function BusinessTab({ s, act }: PanelProps) {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Btn, Pill, Section, Tabs, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter, fmtMoney } from "@/engine/core";
-import { DESTINATIONS, STRICT_IMMIGRATION, emigrateBlocked, emigrateFee } from "@/engine/systems/activities";
+import { DESTINATIONS, STRICT_IMMIGRATION, emigrateBlocked, emigrateFee } from "@/systems/activities";
 import { COUNTRIES, countryById } from "@/engine/world";
 import { Chip, Fx, Hero } from "./kit";
 

@@ -19,9 +19,9 @@ import {
   notoriety,
   oddsPct,
   type BurglaryTarget,
-} from "@/engine/systems/crime";
-import { TIER_INFO } from "@/engine/systems/burglaryMap";
-import { LIFE } from "@/engine/systems/prison";
+} from "@/systems/crime";
+import { TIER_INFO } from "@/systems/burglaryMap";
+import { LIFE } from "@/systems/prison";
 import type { Person } from "@/engine/types";
 
 type View = { kind: "list" } | { kind: "houses" } | { kind: "burgle"; t: BurglaryTarget } | { kind: "victim" } | { kind: "method"; npc: Person };

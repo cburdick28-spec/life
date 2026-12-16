@@ -8,9 +8,9 @@
 // - Double down on any first two cards (one more card, bet doubled). No splitting, no insurance.
 // - Money: the bet leaves my wallet on the deal (and again on a double). The payout is the TOTAL returned:
 //   win = 2x bet, blackjack = 2.5x bet, push = bet back, loss = 0.
-import { addMoney, bump, count, fmtMoney, log, used } from "../core";
-import { int } from "../rng";
-import type { GameState } from "../types";
+import { addMoney, bump, count, fmtMoney, log, used } from "@/engine/core";
+import { int } from "@/engine/rng";
+import type { GameState } from "@/engine/types";
 
 export interface Card {
   /** 1 = ace, 2-10, 11 = jack, 12 = queen, 13 = king */

@@ -3,8 +3,8 @@
 import { Btn, Pill, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter, fmtMoney } from "@/engine/core";
-import { costOf } from "@/engine/systems/activities";
-import { activeTest } from "@/engine/systems/drivingTest";
+import { costOf } from "@/systems/activities";
+import { activeTest } from "@/systems/drivingTest";
 import DrivingTest from "@/components/minigames/DrivingTest";
 import { ActRows, Fx, Hero } from "./kit";
 

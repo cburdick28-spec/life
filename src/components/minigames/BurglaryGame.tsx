@@ -2,7 +2,7 @@
 // Burglary floor-plan minigame: sneak in, grab loot, get back to the door before anyone notices.
 import { useCallback, useEffect, useState } from "react";
 import { Bar, Btn, Money, Pill, cx } from "@/components/ui";
-import { bdirTo, bsame, burglaryStep, canStep, generateBurglary, tileAt, type BDir, type BurglaryState } from "@/engine/systems/burglaryMap";
+import { bdirTo, bsame, burglaryStep, canStep, generateBurglary, tileAt, type BDir, type BurglaryState } from "@/systems/burglaryMap";
 
 export interface BurglaryProps {
   seed: number;

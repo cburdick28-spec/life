@@ -1,12 +1,13 @@
 // Careers: full-time jobs (ladders, listings, interviews, raises, promotions, firing, pensions),
 // part-time jobs, freelance gigs, and the special-career track registry (plus military, astronaut and
 // street hustle tracks). Owned by the Careers builder (see CLAUDE.md).
-import { addMoney, addStat, clamp, count, counter, createPerson, fmtMoney, log, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick, shuffle } from "../rng";
-import type { Career, Ctx, EventDef, GameState, Player } from "../types";
-import { COUNTRIES, countryById } from "../world";
+import { addMoney, addStat, clamp, count, counter, createPerson, fmtMoney, log } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick, shuffle } from "@/engine/rng";
+import type { Career, Ctx, EventDef, GameState, Player } from "@/engine/types";
+import { COUNTRIES, countryById } from "@/engine/world";
 import {
   addStress,
   dismissNpcs,

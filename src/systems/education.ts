@@ -1,11 +1,12 @@
 // Education: K-12 stages, grades & popularity, clubs/sports/cliques, university, community college,
 // grad school, GED and student loans. Owned by the Careers builder (see CLAUDE.md).
-import { addMoney, addStat, clamp, createPerson, fmtMoney, log, parents, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick, shuffle } from "../rng";
-import type { Ctx, GameState, Person, Player, SchoolStage } from "../types";
-import { countryById } from "../world";
+import { addMoney, addStat, clamp, createPerson, fmtMoney, log, parents } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick, shuffle } from "@/engine/rng";
+import type { Ctx, GameState, Person, Player, SchoolStage } from "@/engine/types";
+import { countryById } from "@/engine/world";
 import { hasFelony, isFugitive } from "./crime";
 
 export { hasFelony, isFugitive };

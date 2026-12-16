@@ -4,7 +4,7 @@ import { clamp } from "@/engine/core";
 import { registerEvents } from "@/engine/registry";
 import { roll } from "@/engine/rng";
 import type { Ctx, Effect, Player, Range } from "@/engine/types";
-import { addStress, inK12, isStudent, schoolTrouble, sportsOf } from "@/engine/systems/education";
+import { addStress, inK12, isStudent, schoolTrouble, sportsOf } from "@/systems/education";
 
 const stage = (p: Player, ...st: string[]) => st.includes(p.education.stage);
 const grades = (d: Range): Effect => ({ fn: ({ s, p }: Ctx) => void (p.education.grades = clamp(p.education.grades + roll(s, d))) });

@@ -1,29 +1,13 @@
 // System module: money. Cost of living, bank loans, student loans, mortgages,
 // the shop (houses, cars, boats, aircraft, jewelry, instruments), selling, renovating,
 // insurance, and yearly asset upkeep (value drift, condition decay, repair bills, crashes).
-import { queueEvent } from "../events";
-import {
-  addMoney,
-  addRel,
-  addStat,
-  bump,
-  clamp,
-  count,
-  ctxOf,
-  fmtMoney,
-  hooks,
-  log,
-  netWorth,
-  nextId,
-  notify,
-  parents,
-  result,
-  used,
-} from "../core";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, gauss, int, nextRaw, pick } from "../rng";
-import type { Asset, AssetKind, Ctx, GameState, Player } from "../types";
-import { countryById } from "../world";
+import { queueEvent } from "@/engine/events";
+import { addMoney, addRel, addStat, bump, clamp, count, ctxOf, fmtMoney, hooks, log, netWorth, nextId, parents, used } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, gauss, int, nextRaw, pick } from "@/engine/rng";
+import type { Asset, AssetKind, Ctx, GameState, Player } from "@/engine/types";
+import { countryById } from "@/engine/world";
 
 // ───────────────────────── number safety ─────────────────────────
 

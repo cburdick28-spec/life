@@ -1,9 +1,9 @@
 // Lottery: scratch-offs, the weekly draw, and office/neighborhood pools.
 // Hidden karma gently tilts the odds (0.7x at karma 0, 1x at 50, 1.5x at 100). The jackpot stays a long shot.
-import { addMoney, count, fmtMoney, log } from "../core";
-import { queueEvent } from "../events";
-import { int, rand } from "../rng";
-import type { GameState } from "../types";
+import { addMoney, count, fmtMoney, log } from "@/engine/core";
+import { queueEvent } from "@/engine/events";
+import { int, rand } from "@/engine/rng";
+import type { GameState } from "@/engine/types";
 
 export function karmaLuck(karma: number): number {
   const k = Math.max(0, Math.min(100, Number.isFinite(karma) ? karma : 50));

@@ -1,12 +1,13 @@
 // Fame: social media, lessons, celebrity side income, and the fame-driven special careers
 // (actor, musician, model, influencer, pro athlete). Fame yearly runs at order 70.
 // Owned by the Careers builder (see CLAUDE.md). Every name here (platforms, leagues, labels) is fictional.
-import { addStat, clamp, count, fmtMoney, log, parents, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { Ctx, GameState, Player } from "../types";
-import { countryById } from "../world";
+import { addStat, clamp, count, fmtMoney, log, parents } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { Ctx, GameState, Player } from "@/engine/types";
+import { countryById } from "@/engine/world";
 import { endCareer, freeForTrack, payNet, randomCity, registerTrack, starPay, startTrack } from "./career";
 import { addStress, an, inK12, isStudent, scaled, sportById } from "./education";
 

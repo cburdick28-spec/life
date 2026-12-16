@@ -5,7 +5,7 @@ import PersonPicker from "@/components/crime/PersonPicker";
 import { Bar, Btn, Empty, Money, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter, fmtMoney, roleLabel } from "@/engine/core";
-import { notoriety } from "@/engine/systems/crime";
+import { notoriety } from "@/systems/crime";
 import {
   CUTS,
   FAMILIES,
@@ -24,7 +24,7 @@ import {
   mobRank,
   promotionReq,
   rankName,
-} from "@/engine/systems/mafia";
+} from "@/systems/mafia";
 import type { Person } from "@/engine/types";
 
 const pct = (x: number) => Math.round(x * 100);

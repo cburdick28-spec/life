@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Btn, cx, type PanelProps } from "@/components/ui";
 import { runAction } from "@/engine/actions";
-import { DRIVING_PASS_MARK, activeTest, questionById } from "@/engine/systems/drivingTest";
+import { DRIVING_PASS_MARK, activeTest, questionById } from "@/systems/drivingTest";
 import { Fx } from "@/components/activities/kit";
 
 /** Mount with key={testId} so a new test starts fresh. */

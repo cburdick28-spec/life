@@ -1,10 +1,11 @@
 // Crime: the crime menu, odds, heat (wanted), arrests, trials and record expungement.
 // Prison itself lives in prison.ts; crime families in mafia.ts.
-import { addMoney, addStat, clamp, count, fmtMoney, hooks, log, parents, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { ActionDef, Ctx, GameState, Person, Player } from "../types";
+import { addMoney, addStat, clamp, count, fmtMoney, hooks, log, parents } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { ActionDef, Ctx, GameState, Person, Player } from "@/engine/types";
 import { LIFE, addStress, sendToPrison } from "./prison";
 
 export type Severity = "petty" | "felony" | "violent";

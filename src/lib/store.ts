@@ -2,7 +2,7 @@
 // Zustand store: the single source of truth for the UI. The engine stays pure; this wires it to React.
 import { create } from "zustand";
 import { ageUp as engineAgeUp, continueAsHeir, createLife, step } from "@/engine/game";
-import type { NewLifeOptions } from "@/engine/create";
+import type { NewLifeOptions } from "@/engine/state";
 import { autoResolve, currentEvent, resolveChoice, visibleChoices } from "@/engine/events";
 import { int } from "@/engine/rng";
 import type { GameState } from "@/engine/types";

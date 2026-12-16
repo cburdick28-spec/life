@@ -3,7 +3,7 @@
 import { fullName, roleLabel } from "@/engine/core";
 import { Avatar, Bar, Empty, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import RelActions from "./RelActions";
-import { currentPartner, lookingForLabel, skinFor } from "@/engine/systems/relationships";
+import { currentPartner, lookingForLabel, skinFor } from "@/systems/relationships";
 
 export default function LovePanel({ s, act }: PanelProps) {
   const p = s.player;

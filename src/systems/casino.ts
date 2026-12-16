@@ -1,8 +1,8 @@
 // Slots + roulette: pure payout logic and engine ops. Results are stored in player.flags
 // so the UI can animate toward an outcome the engine already decided (no Math.random in render).
-import { addMoney, count, fmtMoney, log } from "../core";
-import { int, pickWeighted } from "../rng";
-import type { GameState } from "../types";
+import { addMoney, count, fmtMoney, log } from "@/engine/core";
+import { int, pickWeighted } from "@/engine/rng";
+import type { GameState } from "@/engine/types";
 
 // ---------------- slots ----------------
 

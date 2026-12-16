@@ -5,7 +5,7 @@ import { useState } from "react";
 import { runAction } from "@/engine/actions";
 import { fmtMoney, peopleByRole } from "@/engine/core";
 import { Bar, Empty, Pill, Row, Section, Tabs, type PanelProps } from "@/components/ui";
-import { MAX_PETS, SHOPS, attackOdds, buyBlock, listingFor, petEmoji, type Shop } from "@/engine/systems/pets";
+import { MAX_PETS, SHOPS, attackOdds, buyBlock, listingFor, petEmoji, type Shop } from "@/systems/pets";
 
 export default function PetsPanel({ s, act }: PanelProps) {
   const [shop, setShop] = useState<Shop>("shelter");

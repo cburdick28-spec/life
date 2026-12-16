@@ -16,8 +16,8 @@ import {
   repayLoan,
   takeLoan,
   manageBlock,
-} from "@/engine/systems/money";
-import { portfolioValue } from "@/engine/systems/market";
+} from "@/systems/money";
+import { portfolioValue } from "@/systems/market";
 import { Card, CondDot, KIND_LABEL, StatTile } from "./kit";
 
 const ORDER: AssetKind[] = ["house", "car", "boat", "aircraft", "jewelry", "instrument", "heirloom", "collectible", "business"];

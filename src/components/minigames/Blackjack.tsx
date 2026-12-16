@@ -15,7 +15,7 @@ import {
   canDouble,
   getHand,
   handValue,
-} from "@/engine/systems/blackjack";
+} from "@/systems/blackjack";
 import { Chip, Fx } from "@/components/activities/kit";
 
 const OUTCOME: Record<BJOutcome, { text: string; tone: "good" | "bad" | "neutral" }> = {

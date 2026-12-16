@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Empty, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney, used } from "@/engine/core";
-import { GIGS, GIG_RATES, gigReason, partTimeChance, partTimeListings, partTimeReason, type GigRate } from "@/engine/systems/career";
+import { GIGS, GIG_RATES, gigReason, partTimeChance, partTimeListings, partTimeReason, type GigRate } from "@/systems/career";
 import { countryById } from "@/engine/world";
 import { Card, Chips, Hint, Odds } from "./kit";
 

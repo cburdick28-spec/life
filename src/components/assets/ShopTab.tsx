@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Btn, Empty, Money, Row, Section, Tabs, type PanelProps } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { SHOP_CATS, buyBlock, buyListing, listings, mortgageQuote, type Listing, type ShopCat } from "@/engine/systems/money";
+import { SHOP_CATS, buyBlock, buyListing, listings, mortgageQuote, type Listing, type ShopCat } from "@/systems/money";
 import { CondDot, Note } from "./kit";
 
 export default function ShopTab({ s, act }: PanelProps) {

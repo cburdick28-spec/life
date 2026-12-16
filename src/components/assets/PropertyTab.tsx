@@ -32,8 +32,8 @@ import {
   tenantOf,
   toggleManager,
   type ContractorId,
-} from "@/engine/systems/landlord";
-import { manageBlock, primaryHome } from "@/engine/systems/money";
+} from "@/systems/landlord";
+import { manageBlock, primaryHome } from "@/systems/money";
 import { Card, Note } from "./kit";
 
 export default function PropertyTab({ s, act }: PanelProps) {

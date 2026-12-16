@@ -1,12 +1,13 @@
 // Politics: school board → mayor → governor → head of state. Campaigns with visible odds, elections,
 // approval, term limits, comedic policies. Strictly apolitical: every party and policy is fictional.
 // Owned by the Careers builder (see CLAUDE.md).
-import { clamp, count, fmtMoney, log, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { GameState, Player } from "../types";
-import { countryById } from "../world";
+import { clamp, count, fmtMoney, log } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { GameState, Player } from "@/engine/types";
+import { countryById } from "@/engine/world";
 import { endCareer, payNet, registerTrack, startTrack } from "./career";
 import { isFugitive } from "./crime";
 import { addStress, hasDegree, hasFelony, isStudent, majorsHeld, scaled, an } from "./education";

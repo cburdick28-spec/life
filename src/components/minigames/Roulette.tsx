@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Btn, Money, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { ROULETTE_BETS, ROULETTE_KINDS, type RouletteKind, WHEEL_ORDER, pocketColor } from "@/engine/systems/casino";
+import { ROULETTE_BETS, ROULETTE_KINDS, type RouletteKind, WHEEL_ORDER, pocketColor } from "@/systems/casino";
 import { Chip, Fx } from "@/components/activities/kit";
 
 const SEG = 360 / WHEEL_ORDER.length;

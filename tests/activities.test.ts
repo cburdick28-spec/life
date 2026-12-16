@@ -17,12 +17,12 @@ import {
   handValue,
   isBlackjack,
   settle,
-} from "@/engine/systems/blackjack";
-import { pocketColor, roulettePayout, rouletteWins, slotMultiplier, slotRTP, spinRoulette, spinSlots } from "@/engine/systems/casino";
-import { DRAW_TIERS, SCRATCH_TIERS, awardJackpot, expectedReturn, karmaLuck, rollTier } from "@/engine/systems/lottery";
-import { ROAD_QUESTIONS, gradeDrivingTest } from "@/engine/systems/drivingTest";
-import { PROCEDURES, botchChance, costOf, diminish, doctorCost, emigrateBlocked, emigrateFee, setLook, surgeryOutcome } from "@/engine/systems/activities";
-import { COMMUNES, foundMovement, movementOf, movementYear, rollFoundingOptions } from "@/engine/systems/cult";
+} from "@/systems/blackjack";
+import { pocketColor, roulettePayout, rouletteWins, slotMultiplier, slotRTP, spinRoulette, spinSlots } from "@/systems/casino";
+import { DRAW_TIERS, SCRATCH_TIERS, awardJackpot, expectedReturn, karmaLuck, rollTier } from "@/systems/lottery";
+import { ROAD_QUESTIONS, gradeDrivingTest } from "@/systems/drivingTest";
+import { PROCEDURES, botchChance, costOf, diminish, doctorCost, emigrateBlocked, emigrateFee, setLook, surgeryOutcome } from "@/systems/activities";
+import { COMMUNES, foundMovement, movementOf, movementYear, rollFoundingOptions } from "@/systems/cult";
 import { COUNTRIES } from "@/engine/world";
 
 const C = (r: number, s = 0): Card => ({ r, s });

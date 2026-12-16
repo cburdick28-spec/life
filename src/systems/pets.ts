@@ -1,10 +1,11 @@
 // Pets: shelter, breeder and exotic dealer (all free to access, no paywall), pet interactions,
 // yearly pet life (aging/death is handled by life.ts via petLifespan + meta.lifespan).
-import { addRel, addStat, bump, clamp, count, createPerson, fmtMoney, hooks, log, peopleByRole, result, used } from "../core";
-import { int, pick } from "../rng";
-import { chance } from "../rng";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import type { ActionDef, Ctx, GameState, Gender, Person } from "../types";
+import { addRel, addStat, bump, clamp, count, createPerson, fmtMoney, hooks, log, peopleByRole, used } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { int, pick } from "@/engine/rng";
+import { chance } from "@/engine/rng";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import type { ActionDef, Ctx, GameState, Gender, Person } from "@/engine/types";
 import { addStress, num, PARENT_ROLES } from "./relationships";
 
 export type Shop = "shelter" | "breeder" | "exotic";

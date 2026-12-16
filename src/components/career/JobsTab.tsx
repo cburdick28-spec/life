@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Btn, Empty, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { companyFor, eduLabel, hireChance, jobListings, jobReason, type JobDef } from "@/engine/systems/career";
-import { scaled } from "@/engine/systems/education";
+import { companyFor, eduLabel, hireChance, jobListings, jobReason, type JobDef } from "@/systems/career";
+import { scaled } from "@/systems/education";
 import type { GameState } from "@/engine/types";
 import { ActionRow, Card, Hint, Odds } from "./kit";
 

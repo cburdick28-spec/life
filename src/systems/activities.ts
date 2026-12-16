@@ -4,26 +4,12 @@
 //
 // Money policy: activities never put me into debt. If I can't cover the cost, the row is disabled ("Need $X").
 // Kids: under 18 my parents cover the small stuff (gym, classes, haircuts, doctor visits).
-import {
-  addMoney,
-  bump,
-  clamp,
-  count,
-  counter,
-  createPerson,
-  currentYearLog,
-  fmtMoney,
-  friends,
-  hooks,
-  log,
-  notify,
-  result,
-  used,
-} from "../core";
-import { registerActions, registerYearly } from "../registry";
-import { chance, int, pick, rand } from "../rng";
-import type { ActionDef, Ctx, Effect, GameState, HiddenKey, LogEntry, Player, StatKey } from "../types";
-import { COUNTRIES, countryById } from "../world";
+import { addMoney, bump, clamp, count, counter, createPerson, currentYearLog, fmtMoney, friends, hooks, log, used } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerActions, registerYearly } from "@/engine/registry";
+import { chance, int, pick, rand } from "@/engine/rng";
+import type { ActionDef, Ctx, Effect, GameState, HiddenKey, LogEntry, Player, StatKey } from "@/engine/types";
+import { COUNTRIES, countryById } from "@/engine/world";
 import { BJ_MIN_BET, bjDeal, bjDealBlocked, bjDouble, bjHit, bjStand, canDouble, handActive } from "./blackjack";
 import { ROULETTE_BETS, type RouletteKind, SLOT_BETS, rouletteBlocked, slotsBlocked, spinRoulette, spinSlots } from "./casino";
 import { DRIVING_RETAKE_FEE, activeTest, gradeDrivingTest, parseAnswers, pickTestQuestions } from "./drivingTest";

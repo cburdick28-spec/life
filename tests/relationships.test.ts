@@ -16,8 +16,8 @@ import {
   romanceAgeOk,
   schedulePregnancy,
   splitUp,
-} from "@/engine/systems/relationships";
-import { giftPet, listingFor } from "@/engine/systems/pets";
+} from "@/systems/relationships";
+import { giftPet, listingFor } from "@/systems/pets";
 
 function adult(seed = 7, age = 28): GameState {
   const s = createLife({ seed, gender: "male", sexuality: "straight" });

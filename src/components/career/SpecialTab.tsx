@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Btn, Pill, Row, Section, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { BRANCHES, SPECIAL_LINKS, TRACKS, type TrackDef } from "@/engine/systems/career";
-import { sportById } from "@/engine/systems/education";
-import { PRO_SPORTS, draftOdds, skillOf } from "@/engine/systems/fame";
-import { BUDGET_LABELS, OFFICES, PARTIES, campaignCost, electionOdds, officeTitle, runReason } from "@/engine/systems/politics";
+import { BRANCHES, SPECIAL_LINKS, TRACKS, type TrackDef } from "@/systems/career";
+import { sportById } from "@/systems/education";
+import { PRO_SPORTS, draftOdds, skillOf } from "@/systems/fame";
+import { BUDGET_LABELS, OFFICES, PARTIES, campaignCost, electionOdds, officeTitle, runReason } from "@/systems/politics";
 import type { GameState } from "@/engine/types";
 import { Actions, Card, Chips, Hint, Odds } from "./kit";
 

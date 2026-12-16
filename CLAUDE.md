@@ -34,25 +34,35 @@ Owner: Connor (student). He creates the GitHub repos. Claude commits and pushes 
 src/engine/            pure TS, no React. Testable headless.
   types.ts             ALL game types (GameState, Player, Person, EventDef, ActionDef, Effect...)
   rng.ts               seeded mulberry32; state stored in GameState.rng (never use Math.random in engine)
-  conditions.ts        declarative Conditions + JSON event-card compiler (moddable deck)
-  core.ts              helpers: log, result, notify, addStat, addMoney, createPerson, peopleByRole, fillText, applyEffects, count/counter, netWorth, fmtMoney
-  registry.ts          EVENTS / ACTIONS / YEARLY / ACHIEVEMENTS registries + register*() functions
-  events.ts            yearly random event picking, queueEvent, resolveChoice, scheduled (consequence) events
-  actions.ts           runAction / actionState (age limits, perYear limits, disabled reasons)
-  life.ts              ageUp() 10-step pipeline, NPC aging + predetermined fates, death hooks, inheritance from relatives
+  state.ts             createLife (random/custom/royal), emptyState, family generation, origin (Try Again)
+  ageUp.ts             ageUp() 10-step pipeline, NPC aging + predetermined fates, death hooks, inheritance
   death.ts             deathChance() Gompertz formula, Badges (ribbons), epitaphs, death summary, continueAsHeir
-  create.ts            createLife (random/custom/royal), family generation
+  conditions.ts        declarative Conditions + JSON event-card compiler (the Reigns-style deck filter)
+  effects.ts           applyEffects (Effect[] → state), result(), notify(), describeDeltas
+  events.ts            weighted yearly draw, queueEvent, resolveChoice, karmaTilt, scheduled (consequence) echoes
+  core.ts              helpers: log, addStat, addMoney, createPerson, peopleByRole, pickNpc, fillText, hooks, count/counter, netWorth, fmtMoney
+  registry.ts          EVENTS / ACTIONS / YEARLY / ACHIEVEMENTS registries + register*() functions
+  actions.ts           runAction / actionState (age limits, perYear limits, disabled reasons)
   game.ts              UI facade: step(state, fn) = Immer draft → mutate → finalize. Imports systems + content.
   world.ts             countries, cities, name pools
-  systems/*.ts         one file per domain; registers yearly systems + actions on import (systems/index.ts imports all)
-src/content/           data packs that register events/achievements (content/index.ts imports all)
+src/systems/*.ts       one file per domain (health, education, career, fame, royalty, politics, crime, prison, mafia,
+                       money, market, landlord, heirlooms, business, relationships, pets, activities, cult + minigame
+                       logic: blackjack, casino, lottery, drivingTest, maze, burglaryMap). Each registers yearly systems
+                       + actions on import; systems/index.ts imports all. Import engine via "@/engine/...".
+src/content/           data packs that register events/achievements/challenges (content/index.ts imports all)
+  events/*.ts          TS event packs (childhood, teen, adult, elder, family, random, echoes, school, work, crime,
+                       prison, love, kids, money, activities)
   cards/*.json         JSON event cards (see "JSON cards" below), loaded by content/cards.ts
-src/lib/store.ts       Zustand store: state, snapshots, overlay, act/ageUp/choose/tryAgain/rewind/continueAs
-src/lib/save.ts        localStorage save, Rewind snapshots, hall of past lives, export/import codes
+  achievements.ts      achievements; challenges.ts = weekly seeded challenges
+src/lib/store.ts       Zustand store: state, snapshots, overlay, act/ageUp/choose/tryAgain/rewind/continueAs/startChallenge
+src/lib/save.ts        localStorage save, Rewind snapshots, hall of past lives, challenge archive, export/import codes
 src/components/        React UI. ui.tsx = shared kit (Sheet, Row, Btn, Bar, Ring, Pill, Money, Tabs, ActionList, Avatar, PanelProps, SheetMode, useIsDesktop)
-  shell/*              game shell: Game (layouts), TopBar, Journal, BottomNav, ProfilePane, ActionsPane, EventModal, NoticeModal, DeathScreen, NewLife, CreatorMode, Rewind, Legacy, Achievements, Settings
-src/app/               Next.js app (page renders the client-only game shell)
-tests/                 vitest. sim.test.ts = headless fuzz of full lives
+  shell/*              game shell: Game (layouts), TopBar, Journal, BottomNav, ProfilePane, ActionsPane, EventModal, NoticeModal, DeathScreen, NewLife, CreatorMode, Rewind, Legacy, Achievements, Challenges, Settings, Menu
+  panels/*             top-level tabs: CareerPanel, AssetsPanel, RelationshipsPanel, ActivitiesPanel
+  career/ assets/ relationships/ activities/ crime/ minigames/   domain UI
+src/app/               Next.js app (page renders the client-only game shell), icon.svg, manifest.ts
+tests/                 vitest. sim.test.ts = headless fuzz of 150 full lives + 4 generations; core/events/career/crime/money/relationships/activities tests
+docs/                  research-blueprint.md + research-notes/
 ```
 
 ### State flow
@@ -191,13 +201,13 @@ Each builder owns its files. Don't edit someone else's files. If you need a chan
 
 | Domain | Owns |
 |---|---|
-| Integrator (main) | `engine/{types,rng,core,registry,events,actions,life,death,create,game,world}.ts`, `systems/health.ts`, `components/ui.tsx`, `components/panels/ActivitiesPanel.tsx`, all shell UI (`app/*`, `components/shell/*`), `content/achievements.ts`, tests/sim.test.ts |
+| Integrator (main) | `engine/*.ts`, `systems/health.ts`, `components/ui.tsx`, `components/panels/ActivitiesPanel.tsx`, all shell UI (`app/*`, `components/shell/*`), `content/achievements.ts`, tests/sim.test.ts |
 | Events writer | `content/events/{childhood,teen,adult,elder,family,random,echoes}.ts` |
-| Careers | `systems/{education,career,fame,royalty,politics}.ts`, `content/events/{school,work}.ts`, `components/panels/CareerPanel.tsx`, `components/career/*` |
-| Crime | `systems/{crime,prison,mafia}.ts`, `content/events/{crime,prison}.ts`, `components/crime/*`, `components/minigames/{Burglary,PrisonEscape}*` |
-| Money/Assets | `systems/{money,market,landlord,heirlooms,business}.ts`, `content/events/money.ts`, `components/panels/AssetsPanel.tsx`, `components/assets/*` |
-| Relationships | `systems/{relationships,pets}.ts`, `content/events/{love,kids}.ts`, `components/panels/RelationshipsPanel.tsx`, `components/relationships/*` |
-| Activities | `systems/{activities,cult}.ts`, `content/events/activities.ts`, `components/activities/*`, `components/minigames/{Blackjack,Slots,...}*` |
+| Careers | `src/systems/{education,career,fame,royalty,politics}.ts`, `content/events/{school,work}.ts`, `components/panels/CareerPanel.tsx`, `components/career/*` |
+| Crime | `src/systems/{crime,prison,mafia}.ts`, `content/events/{crime,prison}.ts`, `components/crime/*`, `components/minigames/{Burglary,PrisonEscape}*` |
+| Money/Assets | `src/systems/{money,market,landlord,heirlooms,business}.ts`, `content/events/money.ts`, `components/panels/AssetsPanel.tsx`, `components/assets/*` |
+| Relationships | `src/systems/{relationships,pets}.ts`, `content/events/{love,kids}.ts`, `components/panels/RelationshipsPanel.tsx`, `components/relationships/*` |
+| Activities | `src/systems/{activities,cult}.ts`, `content/events/activities.ts`, `components/activities/*`, `components/minigames/{Blackjack,Slots,...}*` |
 
 Builders: when testing, use only `npx tsc --noEmit`, `npx eslint <your files>` and `npx vitest run`. You may add your own `tests/<domain>.test.ts`. Don't run `next build` or `next dev`; the integrator does that, and the machine has 2 CPU cores.
 

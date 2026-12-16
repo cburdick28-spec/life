@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bar, Btn, Pill, Section, Tabs, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { counter } from "@/engine/core";
-import { HAIR_COLORS, HAIR_STYLES, hairOf } from "@/engine/systems/activities";
+import { HAIR_COLORS, HAIR_STYLES, hairOf } from "@/systems/activities";
 import { ActRows, Chip, Fx, Hero } from "./kit";
 
 type Tab = "care" | "hair" | "surgery";

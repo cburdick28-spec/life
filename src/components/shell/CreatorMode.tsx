@@ -1,7 +1,7 @@
 "use client";
 // Creator Mode: free, always-on editor for yourself and every NPC. Any edit seals the life.
 import { useState } from "react";
-import { TALENTS } from "@/engine/create";
+import { TALENTS } from "@/engine/state";
 import { clamp, fmtMoney, fullName, log, roleLabel } from "@/engine/core";
 import { HIDDEN_KEYS, STAT_KEYS, type GameState, type HiddenKey, type Sexuality, type StatKey } from "@/engine/types";
 import { Avatar, Btn, Empty, Pill, Row, Section, Sheet, Tabs, type PanelProps } from "@/components/ui";

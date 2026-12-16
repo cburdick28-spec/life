@@ -2,7 +2,7 @@
 // Prison escape maze. The guard takes two greedy steps per move of mine: lure it into dead ends.
 import { useCallback, useEffect, useState } from "react";
 import { Btn, Pill, cx } from "@/components/ui";
-import { E, N, S, W, canMove, dirTo, escapeMove, generateMaze, hasWall, same, startEscape, type Dir, type EscapeState } from "@/engine/systems/maze";
+import { E, N, S, W, canMove, dirTo, escapeMove, generateMaze, hasWall, same, startEscape, type Dir, type EscapeState } from "@/systems/maze";
 
 export interface PrisonEscapeProps {
   seed: number;

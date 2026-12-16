@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Btn, Money, Pill, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { SLOT_BETS, SLOT_PAYTABLE, SLOT_SYMBOLS, slotEmoji } from "@/engine/systems/casino";
+import { SLOT_BETS, SLOT_PAYTABLE, SLOT_SYMBOLS, slotEmoji } from "@/systems/casino";
 import { Chip, Fx } from "@/components/activities/kit";
 
 const STRIP = [...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((x) => x.emoji);

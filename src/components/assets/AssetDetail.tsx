@@ -16,7 +16,7 @@ import {
   sellAsset,
   sellBlock,
   toggleInsurance,
-} from "@/engine/systems/money";
+} from "@/systems/money";
 import {
   RARITY_LABEL,
   appraisalFee,
@@ -35,7 +35,7 @@ import {
   sellToCollector,
   toggleDisplay,
   type Rarity,
-} from "@/engine/systems/heirlooms";
+} from "@/systems/heirlooms";
 import { Card, Note, OddsPill } from "./kit";
 
 const RARITY_TONE: Record<Rarity, "neutral" | "good" | "gold" | "bad"> = { common: "neutral", uncommon: "good", rare: "gold", legendary: "bad" };

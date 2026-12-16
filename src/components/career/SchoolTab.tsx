@@ -32,7 +32,7 @@ import {
   tuitionFor,
   uniChance,
   uniReason,
-} from "@/engine/systems/education";
+} from "@/systems/education";
 import type { Person } from "@/engine/types";
 import { ActionRow, Actions, Card, Chips, Hint, Odds, PeopleActions, StatTile } from "./kit";
 

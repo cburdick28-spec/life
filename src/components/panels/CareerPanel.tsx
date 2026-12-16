@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Sheet, cx, type PanelProps } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { careerLabel } from "@/engine/systems/career";
-import { educationSummary, gradeLabel, inK12, isStudent } from "@/engine/systems/education";
+import { careerLabel } from "@/systems/career";
+import { educationSummary, gradeLabel, inK12, isStudent } from "@/systems/education";
 import GigsTab from "@/components/career/GigsTab";
 import JobsTab from "@/components/career/JobsTab";
 import MyJobTab from "@/components/career/MyJobTab";

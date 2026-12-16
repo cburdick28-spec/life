@@ -1,9 +1,10 @@
 // System module: business (Founder). Start a company, hire, market, expand, sell or take it public.
 // The business is an Asset of kind "business"; its value (a rough valuation) counts toward net worth.
-import { clamp, count, ctxOf, fmtMoney, log, nextId, notify, result, used, bump } from "../core";
-import { registerYearly } from "../registry";
-import { chance, gauss, int, nextRaw, pick } from "../rng";
-import type { Asset, GameState } from "../types";
+import { clamp, count, ctxOf, fmtMoney, log, nextId, used, bump } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { registerYearly } from "@/engine/registry";
+import { chance, gauss, int, nextRaw, pick } from "@/engine/rng";
+import type { Asset, GameState } from "@/engine/types";
 import { listCompany } from "./market";
 import { addStress, fin, gain, manageBlock, pay, roundNice, wealthOf, within } from "./money";
 

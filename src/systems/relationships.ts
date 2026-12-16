@@ -2,28 +2,12 @@
 // Registers per-person interactions (groups "rel-*"), Love / Family Planning actions,
 // manual popups used by those actions, and the yearly people systems (orders 12-19).
 // All state lives in Person.meta / player.flags (pure JSON). No cloning: step() uses Immer drafts.
-import {
-  addMoney,
-  addRel,
-  addStat,
-  bump,
-  clamp,
-  count,
-  createPerson,
-  fillText,
-  fmtMoney,
-  fullName,
-  log,
-  makeName,
-  notify,
-  peopleByRole,
-  result,
-  roleLabel,
-} from "../core";
-import { queueEvent } from "../events";
-import { petLifespan } from "../life";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
+import { addMoney, addRel, addStat, bump, clamp, count, createPerson, fillText, fmtMoney, fullName, log, makeName, peopleByRole, roleLabel } from "@/engine/core";
+import { notify, result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { petLifespan } from "@/engine/ageUp";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
 import {
   ROMANTIC_ROLES,
   type ActionDef,
@@ -37,7 +21,7 @@ import {
   type Player,
   type Role,
   type Sexuality,
-} from "../types";
+} from "@/engine/types";
 
 // Importing from life.ts guarantees its hooks are installed before this module runs.
 export { petLifespan };

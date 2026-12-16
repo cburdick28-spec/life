@@ -1,8 +1,8 @@
 // Money / assets / markets / landlord / heirlooms / business: unit tests + a focused fuzz.
 import { produce, setAutoFreeze } from "immer";
 import { describe, expect, it } from "vitest";
-import { createLife } from "@/engine/create";
-import { ageUp } from "@/engine/life";
+import { createLife } from "@/engine/state";
+import { ageUp } from "@/engine/ageUp";
 import { autoResolve } from "@/engine/events";
 import { netWorth } from "@/engine/core";
 import { int } from "@/engine/rng";
@@ -31,9 +31,9 @@ import {
   takeLoan,
   toggleInsurance,
   trueNetWorth,
-} from "@/engine/systems/money";
-import { buyStock, ensureMarket, hireAdvisor, initialMarket, marketView, portfolioValue, sellStock, simulateMarket } from "@/engine/systems/market";
-import { addAmenity, applicants, approveTenant, evictTenant, inspectProperty, landlordYear, listForRent, marketRent, rerollApplicants, setRent, tenantOf, toggleManager } from "@/engine/systems/landlord";
+} from "@/systems/money";
+import { buyStock, ensureMarket, hireAdvisor, initialMarket, marketView, portfolioValue, sellStock, simulateMarket } from "@/systems/market";
+import { addAmenity, applicants, approveTenant, evictTenant, inspectProperty, landlordYear, listForRent, marketRent, rerollApplicants, setRent, tenantOf, toggleManager } from "@/systems/landlord";
 import {
   ATTIC_BOXES,
   HEIRLOOMS,
@@ -49,8 +49,8 @@ import {
   searchAttic,
   sellHeirloom,
   toggleDisplay,
-} from "@/engine/systems/heirlooms";
-import { BIZ_TYPES, businessYear, businesses, expandBusiness, hire, ipoBusiness, sellBusiness, setMarketing, startBusiness, valuation, bizType } from "@/engine/systems/business";
+} from "@/systems/heirlooms";
+import { BIZ_TYPES, businessYear, businesses, expandBusiness, hire, ipoBusiness, sellBusiness, setMarketing, startBusiness, valuation, bizType } from "@/systems/business";
 import "@/content/events/money";
 
 // match game.ts: saves are plain JSON, step() never deep-freezes

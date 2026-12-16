@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Bar, Btn, Empty, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { used } from "@/engine/core";
-import { PLATFORMS, POST_KINDS, accountsOf, fameFromFollowers, fmtCount, hasAccount, verifyOdds, viralOdds } from "@/engine/systems/fame";
+import { PLATFORMS, POST_KINDS, accountsOf, fameFromFollowers, fmtCount, hasAccount, verifyOdds, viralOdds } from "@/systems/fame";
 import { ActionRow, Card, Chips, Hint, Odds, StatTile } from "./kit";
 
 export default function SocialMediaPanel(props: PanelProps) {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { actionState, runAction } from "@/engine/actions";
 import { ctxOf, fmtMoney } from "@/engine/core";
 import { ACTIONS } from "@/engine/registry";
-import { costOf, oddsOf, riskOf } from "@/engine/systems/activities";
+import { costOf, oddsOf, riskOf } from "@/systems/activities";
 import type { ActionDef, GameState } from "@/engine/types";
 import { Pill, Section, cx, type PanelProps } from "@/components/ui";
 

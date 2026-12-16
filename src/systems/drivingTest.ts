@@ -1,7 +1,7 @@
 // Driving test quiz: an original question bank. The engine picks 5 questions (seeded RNG),
 // the UI shows them, and the answers come back through an action for grading.
-import { shuffle } from "../rng";
-import type { GameState } from "../types";
+import { shuffle } from "@/engine/rng";
+import type { GameState } from "@/engine/types";
 
 export interface RoadQuestion {
   id: string;

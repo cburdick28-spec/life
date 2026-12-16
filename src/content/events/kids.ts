@@ -4,8 +4,8 @@ import { registerEvents } from "@/engine/registry";
 import { count, makeName } from "@/engine/core";
 import { int, pick } from "@/engine/rng";
 import type { Ctx, Effect, EventDef, Gender, OutcomeDef } from "@/engine/types";
-import { addStress, babyName, createChild, currentPartner, num } from "@/engine/systems/relationships";
-import { giftPet } from "@/engine/systems/pets";
+import { addStress, babyName, createChild, currentPartner, num } from "@/systems/relationships";
+import { giftPet } from "@/systems/pets";
 
 const kidAge = (lo: number, hi: number) => (c: Ctx) => !!c.npc && c.npc.alive && c.npc.age >= lo && c.npc.age <= hi;
 const stress = (d: [number, number]): Effect => ({ fn: (c: Ctx) => addStress(c.s, int(c.s, d[0], d[1])) });

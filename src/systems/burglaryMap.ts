@@ -1,6 +1,6 @@
 // Burglary minigame: pure logic (no React, no GameState). Tile grid floor plans.
 // '#' wall, '.' floor, 'D' front door (entry + exit).
-import { int, nextRaw } from "../rng";
+import { int, nextRaw } from "@/engine/rng";
 
 export type BTile = "#" | "." | "D";
 export interface BPos {

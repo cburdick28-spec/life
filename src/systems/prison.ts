@@ -1,10 +1,11 @@
 // Prison & juvenile detention: sentencing (hooks.sendToPrison), the yearly countdown,
 // parole, release, and everything you can do from a cell.
-import { addStat, clamp, count, createPerson, fmtMoney, hooks, log, peopleByRole, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { Ctx, GameState, Player, PrisonState, SchoolStage } from "../types";
+import { addStat, clamp, count, createPerson, fmtMoney, hooks, log, peopleByRole } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { Ctx, GameState, Player, PrisonState, SchoolStage } from "@/engine/types";
 
 /** yearsLeft value that means "life". */
 export const LIFE = 999;

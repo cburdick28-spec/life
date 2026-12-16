@@ -1,7 +1,8 @@
 // Content checks + fuzz for the life-event packs (childhood/teen/adult/elder/family/random/echoes).
 import { describe, expect, it } from "vitest";
 import { ageUp, createLife } from "@/engine/game";
-import { applyEffects, createPerson, ctxOf, fillText, log } from "@/engine/core";
+import { createPerson, ctxOf, fillText, log } from "@/engine/core";
+import { applyEffects } from "@/engine/effects";
 import { autoResolve, currentEvent, eventText, queueEvent, resolveChoice, runScheduled, visibleChoices } from "@/engine/events";
 import { EVENTS } from "@/engine/registry";
 import type { Ctx, EventDef, GameState, OutcomeDef, Person, Role } from "@/engine/types";

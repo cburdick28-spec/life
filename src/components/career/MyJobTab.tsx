@@ -4,9 +4,9 @@
 import { useState } from "react";
 import { Bar, Empty, Pill, Section, type PanelProps } from "@/components/ui";
 import { fmtMoney } from "@/engine/core";
-import { HUSTLES, SPOTS, TRACKS, ladderOf, workNpcs } from "@/engine/systems/career";
-import { officeById, officeTitle, electionOdds } from "@/engine/systems/politics";
-import { DECREES } from "@/engine/systems/royalty";
+import { HUSTLES, SPOTS, TRACKS, ladderOf, workNpcs } from "@/systems/career";
+import { officeById, officeTitle, electionOdds } from "@/systems/politics";
+import { DECREES } from "@/systems/royalty";
 import type { Person } from "@/engine/types";
 import { countryById } from "@/engine/world";
 import { ActionRow, Actions, Bars, Card, Chips, Hint, Odds, PeopleActions, StatTile } from "./kit";

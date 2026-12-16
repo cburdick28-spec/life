@@ -1,11 +1,12 @@
 // Underworld: six fictional crime families, a rank ladder, missions, rackets,
 // the informant path (witness protection), and hitmen. All free, nothing paywalled.
-import { addMoney, clamp, count, counter, fmtMoney, hooks, log, makeName, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { Ctx, GameState, Person, Player } from "../types";
-import { countryById } from "../world";
+import { addMoney, clamp, count, counter, fmtMoney, hooks, log, makeName } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { Ctx, GameState, Person, Player } from "@/engine/types";
+import { countryById } from "@/engine/world";
 import { addNotoriety, arrest, karmaLuck, notoriety } from "./crime";
 import { addStress } from "./prison";
 

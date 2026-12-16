@@ -1,12 +1,13 @@
 // Royalty: respect, royal duties, succession (ascend when the reigning parent dies or abdicates),
 // decrees, abdication and royal allowance. Royal status lives in p.royalty (set by createLife).
 // Owned by the Careers builder (see CLAUDE.md).
-import { addMoney, clamp, count, fmtMoney, log, result } from "../core";
-import { queueEvent } from "../events";
-import { registerActions, registerEvents, registerYearly } from "../registry";
-import { chance, int, pick } from "../rng";
-import type { Effect, GameState, Person, Player } from "../types";
-import { countryById } from "../world";
+import { addMoney, clamp, count, fmtMoney, log } from "@/engine/core";
+import { result } from "@/engine/effects";
+import { queueEvent } from "@/engine/events";
+import { registerActions, registerEvents, registerYearly } from "@/engine/registry";
+import { chance, int, pick } from "@/engine/rng";
+import type { Effect, GameState, Person, Player } from "@/engine/types";
+import { countryById } from "@/engine/world";
 import { endCareer, registerSpecialLink } from "./career";
 import { addStress, scaled, an } from "./education";
 

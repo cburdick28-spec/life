@@ -5,8 +5,8 @@ import { registerEvents } from "@/engine/registry";
 import { count, createPerson, makeName } from "@/engine/core";
 import { int, pick } from "@/engine/rng";
 import type { Ctx, EventDef, Gender } from "@/engine/types";
-import { addStress, bothAdults, currentPartner, isRomantic, lookingFor, marry, num, romanceAgeOk, splitUp } from "@/engine/systems/relationships";
-import { giftPet } from "@/engine/systems/pets";
+import { addStress, bothAdults, currentPartner, isRomantic, lookingFor, marry, num, romanceAgeOk, splitUp } from "@/systems/relationships";
+import { giftPet } from "@/systems/pets";
 
 /** Partner is adult and so am I. */
 const adultLove = (ctx: Ctx) => !!ctx.npc && ctx.npc.alive && bothAdults(ctx.p, ctx.npc);
