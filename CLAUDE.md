@@ -209,6 +209,11 @@ Any new JSON file must be imported in `content/cards.ts`.
   - A popup at 16 offers 4 goals, and you can manage them from the Menu (max 3 active).
   - Completing one gives +15 happiness, +3 karma and −15 stress.
   - Checked in `finalize()`.
+- **Story arcs** (`content/events/arcs.ts`):
+  - 8 multi-year storylines: neighbor feud, garage startup, mysterious letters, the band, the creepy house, the lifelong rival, the heist crew, the rescue dog.
+  - Each chapter is a `manual` popup. The `next(arc, chapter, [minYears, maxYears])` effect schedules the following chapter and carries `vars` (names) forward; `end(arc, ending)` finishes the arc.
+  - Max 2 arcs active at once. Progress is stored in `p.flags["arc:<id>"]`, endings in `p.flags["arcDone:<id>"]`.
+  - Starter events roll character names inside `when` (via `nameVar`).
 
 ## File ownership (parallel builders)
 Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, effects.ts, registry.ts, events.ts, ageUp.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.

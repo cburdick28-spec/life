@@ -53,7 +53,7 @@ export default function EventModal({ s, onChoose, onFate }: { s: GameState; onCh
             </span>
           </div>
         ) : null}
-        {def.title ? <h2 className="text-xl font-black tracking-wide">{def.title}</h2> : null}
+        {def.title ? <h2 className="text-xl font-black tracking-wide">{fillText(def.title, ctx)}</h2> : null}
         <p className="mt-1.5 text-[15px] leading-relaxed text-white/90">{eventText(def, ctx)}</p>
       </div>
       <div className="space-y-2 p-4">

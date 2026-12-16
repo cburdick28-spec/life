@@ -1,6 +1,6 @@
 // Regression tests for bugs found in the independent review.
 import { describe, expect, it } from "vitest";
-import { continueAsHeir, createLife, step } from "@/engine/game";
+import { continueAsHeir, createLife, queueEvent, resolveChoice, step } from "@/engine/game";
 import { createPerson } from "@/engine/core";
 import { actionState } from "@/engine/actions";
 import { murderTargetReason } from "@/systems/crime";
@@ -114,5 +114,44 @@ describe("new gameplay", () => {
     st = escapeMove(st, null);
     expect(st.guard).toEqual(g);
     expect(st.distractions).toBe(0);
+  });
+});
+
+import { readFileSync } from "node:fs";
+import { EVENTS } from "@/engine/registry";
+import { activeArcs } from "@/content/events/arcs";
+
+describe("story arcs", () => {
+  it("every chapter an arc schedules exists", () => {
+    const src = readFileSync("src/content/events/arcs.ts", "utf8");
+    const refs = [...src.matchAll(/next\("(\w+)", "(\w+)"/g)].map((m) => `arc-${m[1]}-${m[2]}`);
+    expect(refs.length).toBeGreaterThan(15);
+    for (const id of refs) expect(EVENTS[id], id).toBeTruthy();
+  });
+
+  it("an arc plays through from start to ending", () => {
+    let s = createLife({ seed: 999 });
+    s = step(s, (d) => {
+      d.player.age = 25;
+      d.player.money = 50_000;
+    });
+    // force-start the startup arc and always pick the first visible choice
+    s = step(s, (d) => {
+      queueEvent(d, "arc-startup-start");
+    });
+    expect(s.queue[0]?.eventId).toBe("arc-startup-start");
+    let guard = 0;
+    while (guard++ < 30 && s.player.flags["arcDone:startup"] === undefined) {
+      if (s.queue.length) s = step(s, (d) => resolveChoice(d, 0));
+      else s = step(s, (d) => {
+        d.notices = [];
+        d.queue = d.queue.filter((q) => q.eventId.startsWith("arc-"));
+        ageUp(d);
+        d.queue = d.queue.filter((q) => q.eventId.startsWith("arc-"));
+      });
+    }
+    expect(s.player.flags["arcDone:startup"]).toBeTruthy();
+    expect(activeArcs(s.player)).not.toContain("startup");
+    for (const y of s.log) for (const e of y.entries) expect(e.text).not.toMatch(/\{\w+\}/);
   });
 });

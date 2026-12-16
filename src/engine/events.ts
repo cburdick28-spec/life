@@ -187,7 +187,7 @@ export function resolveChoice(s: GameState, choiceIndex: number) {
   const report = applyEffects(ctx, outcome.effects);
   log(s, text, outcome.tone ?? "neutral", { deltas: report.deltas, money: report.money || undefined });
   s.notices.push({
-    title: def.title ?? def.tag ?? "Result",
+    title: fillText(def.title ?? def.tag ?? "Result", ctx),
     text,
     emoji: def.emoji,
     tone: outcome.tone,
