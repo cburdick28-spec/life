@@ -6,6 +6,7 @@ import "../content"; // registers all events, achievements
 import { checkAchievements } from "./ageUp";
 import { buildDeathSummary } from "./death";
 import { progressChallenge } from "../content/challenges";
+import { checkGoals } from "@/systems/goals";
 import type { GameState } from "./types";
 
 // Saves are plain JSON and the engine only mutates inside `step`, so we skip deep-freezing for speed.
@@ -40,6 +41,7 @@ export function finalize(s: GameState) {
   if (!s.player.alive && !s.dead) s.dead = buildDeathSummary(s);
   if (s.player.alive) checkAchievements(s);
   progressChallenge(s);
+  checkGoals(s);
   // keep the notice stack small
   if (s.notices.length > 8) s.notices = s.notices.slice(-8);
 }

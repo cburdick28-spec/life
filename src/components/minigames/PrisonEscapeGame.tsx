@@ -2,11 +2,14 @@
 // Prison escape maze. The guard takes two greedy steps per move of mine: lure it into dead ends.
 import { useCallback, useEffect, useState } from "react";
 import { Btn, Pill, cx } from "@/components/ui";
-import { E, N, S, W, canMove, dirTo, escapeMove, generateMaze, hasWall, same, startEscape, type Dir, type EscapeState } from "@/systems/maze";
+import { E, N, S, W, canMove, dirTo, distract, escapeMove, generateMaze, guardPreview, hasWall, same, startEscape, type Dir, type EscapeState, type GuardSpeed } from "@/systems/maze";
 
 export interface PrisonEscapeProps {
   seed: number;
   size: number;
+  speed: GuardSpeed;
+  distractions: number;
+  hard: boolean;
   /** auto-resolve odds 0..100 shown on the skip button */
   autoOdds: number;
   onFinish: (won: boolean) => void;
@@ -16,14 +19,20 @@ export interface PrisonEscapeProps {
 
 const KEY_DIR: Record<string, Dir> = { ArrowUp: N, ArrowRight: E, ArrowDown: S, ArrowLeft: W, w: N, d: E, s: S, a: W };
 
-export default function PrisonEscapeGame({ seed, size, autoOdds, onFinish, onAuto, onCancel }: PrisonEscapeProps) {
-  const [st, setSt] = useState<EscapeState>(() => startEscape(generateMaze(seed, size)));
+export default function PrisonEscapeGame({ seed, size, speed, distractions, hard, autoOdds, onFinish, onAuto, onCancel }: PrisonEscapeProps) {
+  const [st, setSt] = useState<EscapeState>(() => startEscape(generateMaze(seed, size, hard), speed, distractions));
   const m = st.maze;
 
   const move = useCallback((d: Dir | null) => setSt((prev) => escapeMove(prev, d)), []);
+  const throwDistraction = useCallback(() => setSt((prev) => distract(prev)), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "x" || e.key === "X") {
+        e.preventDefault();
+        throwDistraction();
+        return;
+      }
       if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
         move(null);
@@ -36,17 +45,19 @@ export default function PrisonEscapeGame({ seed, size, autoOdds, onFinish, onAut
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [move]);
+  }, [move, throwDistraction]);
 
   const playing = st.status === "playing";
+  const preview = playing ? guardPreview(st) : st.guard;
+  const speedLabel = speed === 1 ? "👮 1 step per move" : speed === 1.5 ? "👮 1–2 steps per move" : "👮 2 steps per move";
   const wallPx = 3;
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 px-1 text-sm">
         <Pill tone="neutral">Moves: {st.moves}</Pill>
-        <Pill tone="gold">👮 moves 2 for every 1</Pill>
-        {st.guardStuck && playing ? <Pill tone="good">Guard is stuck!</Pill> : null}
+        <Pill tone="gold">{speedLabel}</Pill>
+        {st.stun > 0 && playing ? <Pill tone="good">Guard distracted ({st.stun})</Pill> : st.guardStuck && playing ? <Pill tone="good">Guard is stuck!</Pill> : null}
       </div>
 
       <div className="relative mx-auto w-full max-w-[340px]">
@@ -63,6 +74,7 @@ export default function PrisonEscapeGame({ seed, size, autoOdds, onFinish, onAut
             const isP = same(pos, st.player);
             const isG = same(pos, st.guard);
             const isX = same(pos, m.exit);
+            const isPrev = playing && !isG && !isP && same(pos, preview);
             const d = dirTo(st.player, pos);
             const tappable = playing && d !== null && canMove(m, st.player, d);
             const wall = (dir: Dir) => (hasWall(m, pos, dir) && !(isX && dir === m.exitSide) ? `${wallPx}px solid rgb(161 161 170)` : "1px solid rgba(255,255,255,0.05)");
@@ -80,7 +92,7 @@ export default function PrisonEscapeGame({ seed, size, autoOdds, onFinish, onAut
                 )}
                 style={{ borderTop: wall(N), borderRight: wall(E), borderBottom: wall(S), borderLeft: wall(W) }}
               >
-                {isP && isG ? "💥" : isP ? "🏃" : isG ? "👮" : isX ? "🚪" : null}
+                {isP && isG ? "💥" : isP ? "🏃" : isG ? (st.stun > 0 && playing ? "😵" : "👮") : isX ? "🚪" : isPrev ? <span className="opacity-40">👣</span> : null}
               </button>
             );
           })}
@@ -113,8 +125,13 @@ export default function PrisonEscapeGame({ seed, size, autoOdds, onFinish, onAut
             <Btn small variant="secondary" onClick={() => move(S)}>↓</Btn>
             <span />
           </div>
+          <div className="flex justify-center">
+            <Btn small variant="good" disabled={st.distractions <= 0 || st.stun > 0} onClick={throwDistraction}>
+              🪨 Distract guard ({st.distractions} left)
+            </Btn>
+          </div>
           <p className="px-2 text-center text-xs text-white/50">
-            Tap a highlighted cell or use the arrow keys (space = wait). The guard always moves toward me, bigger gap first, and can&apos;t think around walls. Use that.
+            Tap a highlighted cell or use the arrow keys (space = wait, X = distract). 👣 shows where the guard goes if you wait. It always chases the bigger gap first and can&apos;t think around walls: lure it into a dead end. A distraction freezes it for 3 moves.
           </p>
           <div className="flex gap-2">
             <Btn full variant="secondary" onClick={onCancel}>Not now</Btn>

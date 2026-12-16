@@ -12,6 +12,7 @@ import RelationshipsPanel from "@/components/panels/RelationshipsPanel";
 import { useIsDesktop } from "@/components/ui";
 import Achievements from "./Achievements";
 import Challenges from "./Challenges";
+import Goals from "./Goals";
 import ActionsPane from "./ActionsPane";
 import BottomNav, { AgeButton } from "./BottomNav";
 import CreatorMode from "./CreatorMode";
@@ -104,6 +105,7 @@ export default function Game() {
       {overlay === "rewind" && <Rewind s={state} snaps={g.snaps} onClose={close} onRewind={g.rewindTo} />}
       {overlay === "legacy" && <Legacy s={state} onClose={close} />}
       {overlay === "achievements" && <Achievements s={state} onClose={close} />}
+      {overlay === "goals" && <Goals s={state} onClose={close} act={g.act} />}
       {overlay === "challenges" && <Challenges s={state} onClose={close} onStart={g.startChallenge} />}
       {overlay === "settings" && <Settings {...panelProps} onImport={(s) => g.replace(s, true)} onReset={g.reset} />}
       {showEvent && <EventModal s={state} onChoose={g.choose} onFate={g.fate} />}

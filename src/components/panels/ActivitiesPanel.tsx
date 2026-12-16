@@ -4,6 +4,7 @@ import { useState, type ComponentType } from "react";
 import Casino from "@/components/activities/Casino";
 import Cult from "@/components/activities/Cult";
 import Doctor from "@/components/activities/Doctor";
+import Hobbies from "@/components/activities/Hobbies";
 import Licenses from "@/components/activities/Licenses";
 import Looks from "@/components/activities/Looks";
 import Lottery from "@/components/activities/Lottery";
@@ -38,6 +39,7 @@ function Bank(props: PanelProps) {
 
 export const CATEGORIES: Category[] = [
   { id: "prison", label: "Prison Life", emoji: "⛓️", blurb: "Survive, scheme, or break out", when: (s) => !!s.player.prison, Comp: PrisonPanel },
+  { id: "hobbies", label: "Hobbies & Skills", emoji: "🎸", blurb: "Guitar, coding, chess, cooking… get good, compete, get paid", minAge: 5, when: free, Comp: Hobbies },
   { id: "mindbody", label: "Mind & Body", emoji: "🧘", blurb: "Gym, meditation, reading, martial arts", minAge: 4, when: free, Comp: MindBody },
   { id: "doctor", label: "Doctor", emoji: "🩺", blurb: "Get treated (or get weird)", when: free, Comp: Doctor },
   { id: "love", label: "Love", emoji: "💘", blurb: "Dating, hookups, finding the one", minAge: 13, when: free, Comp: LovePanel },

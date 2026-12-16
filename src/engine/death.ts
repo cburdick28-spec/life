@@ -103,6 +103,7 @@ export function buildDeathSummary(s: GameState): DeathSummary {
   const highlights: string[] = [];
   if (p.career) highlights.push(`Last job: ${p.career.title}`);
   else if (p.retired) highlights.push("Retired");
+  if (p.goals?.done.length) highlights.push(`Life goals achieved: ${p.goals.done.length}`);
   if (p.education.degrees.length) highlights.push(`Degrees: ${p.education.degrees.join(", ")}`);
   const sp = peopleByRole(s, "spouse")[0];
   if (sp) highlights.push(`Married to ${fullName(sp)}`);

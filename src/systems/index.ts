@@ -17,3 +17,5 @@ import "./relationships";
 import "./pets";
 import "./activities";
 import "./cult";
+import "./hobbies";
+import "./goals";

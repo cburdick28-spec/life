@@ -10,7 +10,7 @@ import { challengeById, seedForChallenge } from "@/content/challenges";
 import { clearGame, loadGame, loadSnaps, makeSnapshot, markChallengeComplete, restoreSnapshot, saveGame, saveSnaps, type Snapshot } from "./save";
 
 export type Tab = "life" | "career" | "people" | "assets" | "activities";
-export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | "challenges" | null;
+export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | "challenges" | "goals" | null;
 
 interface Store {
   loaded: boolean;

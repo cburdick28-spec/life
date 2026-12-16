@@ -254,6 +254,10 @@ export interface Player {
   /** misc state switches. Content uses these heavily. */
   flags: Record<string, number | string | boolean>;
   talent?: string;
+  /** hobby skill levels 0-100 keyed by hobby id */
+  hobbies?: Record<string, number>;
+  /** life goals: picked (active) and completed */
+  goals?: { active: string[]; done: string[] };
   causeOfDeath?: string;
 }
 

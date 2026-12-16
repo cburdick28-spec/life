@@ -60,3 +60,59 @@ describe("review regressions", () => {
     expect(actionState(s, "fin-move-out").ok).toBe(false);
   });
 });
+
+import { ageUp } from "@/engine/game";
+import { runAction } from "@/engine/actions";
+import { startHobby, skillOf } from "@/systems/hobbies";
+import { addGoal } from "@/systems/goals";
+import { GUARD_SPEED, generateMaze, startEscape, distract, escapeMove } from "@/systems/maze";
+
+describe("new gameplay", () => {
+  it("hobbies level up with practice and cap at 4 sessions a year", () => {
+    let s = createLife({ seed: 404 });
+    s = step(s, (d) => {
+      d.player.age = 15;
+      startHobby(d, "chess");
+    });
+    const before = skillOf(s.player, "chess");
+    for (let i = 0; i < 6; i++) s = step(s, (d) => runAction(d, "hobby-practice", undefined, { hobby: "chess" }));
+    expect(skillOf(s.player, "chess")).toBeGreaterThan(before);
+    expect(s.yearCounters["hobby:chess"]).toBe(4);
+  });
+
+  it("goals complete and pay out happiness", () => {
+    let s = createLife({ seed: 405 });
+    s = step(s, (d) => {
+      d.player.age = 20;
+      d.player.stats.happiness = 50;
+      addGoal(d, "homeowner");
+      d.assets.push({ id: "h", kind: "house", name: "Hut", emoji: "🏠", purchasePrice: 1, value: 1, condition: 50, yearBought: 2040, meta: {} });
+    });
+    expect(s.player.goals?.done).toContain("homeowner");
+    expect(s.player.stats.happiness).toBeGreaterThanOrEqual(65);
+  });
+
+  it("goal prompt fires at 16 with filled labels", () => {
+    let s = createLife({ seed: 406 });
+    s = step(s, (d) => {
+      d.player.age = 15;
+      d.queue = [];
+    });
+    s = step(s, (d) => ageUp(d));
+    const q = s.queue.find((x) => x.eventId === "goals-coming-of-age");
+    expect(q).toBeTruthy();
+    expect(String(q!.vars.goal0)).not.toMatch(/\{/);
+  });
+
+  it("escape: distraction freezes the guard for 3 moves; min security guard is slow", () => {
+    const m = generateMaze(7, 5, false);
+    let st = startEscape(m, GUARD_SPEED.minimum, 1);
+    st = distract(st);
+    const g = st.guard;
+    st = escapeMove(st, null);
+    st = escapeMove(st, null);
+    st = escapeMove(st, null);
+    expect(st.guard).toEqual(g);
+    expect(st.distractions).toBe(0);
+  });
+});

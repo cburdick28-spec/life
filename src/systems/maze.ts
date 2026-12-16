@@ -39,6 +39,21 @@ export interface EscapeState {
   status: EscapeStatus;
   /** guard didn't move at all on its last turn */
   guardStuck: boolean;
+  /** guard speed pattern: 1 = one step per move, 1.5 = alternates 1/2, 2 = two steps per move */
+  speed: GuardSpeed;
+  /** turns the guard stays frozen (distraction) */
+  stun: number;
+  /** distractions left (thrown rock, fake alarm...) */
+  distractions: number;
+}
+
+export type GuardSpeed = 1 | 1.5 | 2;
+
+/** How many steps the guard takes after my move number `move` (1-based). */
+export function guardStepsFor(speed: GuardSpeed, move: number): number {
+  if (speed === 1) return 1;
+  if (speed === 2) return 2;
+  return move % 2 === 0 ? 2 : 1;
 }
 
 export const same = (a: Pos, b: Pos) => a.r === b.r && a.c === b.c;
@@ -85,10 +100,10 @@ export function guardStep(m: Maze, g: Pos, p: Pos): Pos {
 }
 
 /** The guard's full turn: two steps, stopping the moment it reaches the player. */
-export function guardTurn(m: Maze, g: Pos, p: Pos): { guard: Pos; caught: boolean; moved: number } {
+export function guardTurn(m: Maze, g: Pos, p: Pos, steps = 2): { guard: Pos; caught: boolean; moved: number } {
   let cur = g;
   let moved = 0;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < steps; i++) {
     const nxt = guardStep(m, cur, p);
     if (!same(nxt, cur)) moved++;
     cur = nxt;
@@ -108,20 +123,38 @@ export function escapeMove(st: EscapeState, d: Dir | null): EscapeState {
   }
   if (same(player, st.guard)) return { ...st, player, moves: st.moves + 1, status: "caught", guardStuck: false };
   if (same(player, m.exit)) return { ...st, player, moves: st.moves + 1, status: "won", guardStuck: false };
-  const t = guardTurn(m, st.guard, player);
+  const moves = st.moves + 1;
+  if (st.stun > 0) return { ...st, player, moves, stun: st.stun - 1, guardStuck: true };
+  const t = guardTurn(m, st.guard, player, guardStepsFor(st.speed, moves));
   return {
     ...st,
     player,
     guard: t.guard,
-    moves: st.moves + 1,
+    moves,
     status: t.caught ? "caught" : "playing",
     guardStuck: t.moved === 0,
   };
 }
 
-export function startEscape(m: Maze): EscapeState {
-  return { maze: m, player: { ...m.start }, guard: { ...m.guard }, moves: 0, status: "playing", guardStuck: false };
+/** Throw a distraction: the guard freezes for the next 3 of my moves. Doesn't cost a move. */
+export function distract(st: EscapeState): EscapeState {
+  if (st.status !== "playing" || st.distractions <= 0 || st.stun > 0) return st;
+  return { ...st, distractions: st.distractions - 1, stun: 3 };
 }
+
+/** Where the guard would end up if I stood still this turn (shown as footprints). */
+export function guardPreview(st: EscapeState): Pos {
+  if (st.stun > 0) return st.guard;
+  return guardTurn(st.maze, st.guard, st.player, guardStepsFor(st.speed, st.moves + 1)).guard;
+}
+
+export function startEscape(m: Maze, speed: GuardSpeed = 2, distractions = 0): EscapeState {
+  return { maze: m, player: { ...m.start }, guard: { ...m.guard }, moves: 0, status: "playing", guardStuck: false, speed, stun: 0, distractions };
+}
+
+export const GUARD_SPEED: Record<"minimum" | "medium" | "maximum", GuardSpeed> = { minimum: 1, medium: 1.5, maximum: 1.5 };
+/** only max security insists on layouts where the obvious route gets you caught */
+export const HARD_LAYOUT: Record<"minimum" | "medium" | "maximum", boolean> = { minimum: false, medium: false, maximum: true };
 
 /** Direction from a to an orthogonally adjacent b, or null. */
 export function dirTo(a: Pos, b: Pos): Dir | null {
@@ -264,7 +297,7 @@ export const MAZE_SIZE: Record<"minimum" | "medium" | "maximum", number> = { min
  * shortest route gets you caught (so you actually have to outsmart the guard).
  * Always returns a maze that solveEscape() can beat.
  */
-export function generateMaze(seed: number, size: number): Maze {
+export function generateMaze(seed: number, size: number, preferHard = true): Maze {
   const rs = { rng: seed | 0 };
   const w = Math.max(3, Math.min(10, size));
   const h = w;
@@ -286,14 +319,14 @@ export function generateMaze(seed: number, size: number): Maze {
     for (let r = 0; r < h; r++)
       for (let c = 0; c < w; c++) {
         const i = r * w + c;
-        if (dStart[i] >= 3 && dExit[i] >= 1 && dExit[i] < maxD) cands.push({ r, c });
+        if (dStart[i] >= 4 && dExit[i] >= 1 && dExit[i] < maxD) cands.push({ r, c });
       }
     if (!cands.length) continue;
     const guard = cands[int(rs, 0, cands.length - 1)];
     const m: Maze = { ...base, start, guard };
     const sol = solveEscape(m);
     if (!sol || sol.length < 3) continue;
-    if (!naiveRouteWins(m)) return m;
+    if (!preferHard || !naiveRouteWins(m)) return m;
     if (!fallback) fallback = m;
   }
   if (fallback) return fallback;

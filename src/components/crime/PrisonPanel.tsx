@@ -5,7 +5,7 @@ import PrisonEscapeGame from "@/components/minigames/PrisonEscapeGame";
 import { Bar, Btn, Pill, Row, Section, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
-import { MAZE_SIZE } from "@/systems/maze";
+import { GUARD_SPEED, HARD_LAYOUT, MAZE_SIZE } from "@/systems/maze";
 import {
   APPEAL_TIERS,
   appealOdds,
@@ -14,6 +14,8 @@ import {
   bribeOdds,
   crewJoinOdds,
   crewSize,
+  escapeDistractions,
+  escapeTools,
   escapeOdds,
   fightOdds,
   isLife,
@@ -62,6 +64,9 @@ export default function PrisonPanel({ s, act }: PanelProps) {
           key={seed}
           seed={seed}
           size={juv ? MAZE_SIZE.minimum : MAZE_SIZE[pr.security]}
+          speed={juv ? GUARD_SPEED.minimum : GUARD_SPEED[pr.security]}
+          distractions={escapeDistractions(p)}
+          hard={!juv && HARD_LAYOUT[pr.security]}
           autoOdds={pct(escapeOdds(p))}
           onCancel={() => setView("main")}
           onAuto={() => {
@@ -123,6 +128,7 @@ export default function PrisonPanel({ s, act }: PanelProps) {
     { id: "prison-library", emoji: "📚", title: "Visit the library", sub: "Smarts, behavior, maybe appeal ammo" },
     { id: "prison-job", emoji: "🧺", title: "Work a prison job", sub: "Pennies an hour, good for parole" },
     { id: "prison-behave", emoji: "😇", title: "Keep my head down", sub: "Behavior +10. Parole loves this." },
+    { id: "prison-smuggle-tool", emoji: "🪛", title: "Smuggle escape gear", sub: `Gear: ${escapeTools(p)}/3 · each = +1 distraction & +6% escape odds` },
   ];
   if (!pr.gang) {
     rows.push(

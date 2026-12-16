@@ -195,6 +195,20 @@ Any new JSON file must be imported in `content/cards.ts`.
   - Fame careers scale into the millions with `p.fame.fame`.
   - Rich, low-tax countries: Monaco, Switzerland, Luxembourg, UAE, Singapore.
 - **Crime families recruit** you with an invite popup after several successful crimes and notoriety.
+- **Prison escape maze** (`systems/maze.ts`):
+  - Guard speed by security: minimum 1 step per move, medium 1–2, maximum 1–2 on "trap" layouts.
+  - 👣 shows where the guard moves next.
+  - Distractions freeze the guard for 3 moves: 1 free, +1 with a crew, +1 per smuggled gear item ("Smuggle Escape Gear" action, max 3).
+  - Bot win rates: about 85% / 70% / 30%.
+- **Hobbies & Skills** (`systems/hobbies.ts`, `p.hobbies`):
+  - 12 hobbies, practiced 4×/yr per hobby.
+  - Tiers: Beginner → Hobbyist → Skilled → Expert → Master.
+  - Compete at 35+; earn yearly side income at 70+.
+  - A matching talent makes you learn 60% faster; skills fade if you skip a year.
+- **Life Goals** (`systems/goals.ts`, `p.goals`):
+  - A popup at 16 offers 4 goals, and you can manage them from the Menu (max 3 active).
+  - Completing one gives +15 happiness, +3 karma and −15 stress.
+  - Checked in `finalize()`.
 
 ## File ownership (parallel builders)
 Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, effects.ts, registry.ts, events.ts, ageUp.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.

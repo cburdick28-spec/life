@@ -238,8 +238,17 @@ export function escapeOdds(p: Player): number {
   const pr = p.prison;
   if (!pr) return 0;
   const base = pr.security === "minimum" ? 0.45 : pr.security === "medium" ? 0.3 : 0.18;
-  const x = base + ath01(p) * 0.1 + ((p.stats.smarts - 50) / 50) * 0.08 + karma01(p) - (Number(p.flags.escapeFails) || 0) * 0.02;
-  return clamp(x, 0.05, 0.85);
+  const x =
+    base + ath01(p) * 0.1 + ((p.stats.smarts - 50) / 50) * 0.08 + karma01(p) - (Number(p.flags.escapeFails) || 0) * 0.02 + escapeTools(p) * 0.06 + (p.prison?.gang ? 0.05 : 0);
+  return clamp(x, 0.05, 0.9);
+}
+
+/** Contraband that helps an escape (stolen in the workshop). Each = one distraction in the maze. */
+export const escapeTools = (p: Player) => Math.min(3, Number(p.flags.escapeTools) || 0);
+
+/** Distractions available in the maze: one free, +1 with a crew, +1 per smuggled tool. */
+export function escapeDistractions(p: Player): number {
+  return 1 + (p.prison?.gang ? 1 : 0) + escapeTools(p);
 }
 
 export function riotOdds(p: Player): { success: number; death: number } {
@@ -286,6 +295,7 @@ export function snitchOdds(p: Player): { cut: number; exposed: number } {
 /** Apply a failed escape: more time, tighter security. Returns years added and whether security went up. */
 export function escapeFailed(s: GameState): { add: number; moved: boolean } {
   const p = s.player;
+  delete p.flags.escapeTools;
   const pr = p.prison;
   if (!pr) return { add: 0, moved: false };
   const add = isLife(pr) ? 0 : int(s, 1, 3);
@@ -307,6 +317,7 @@ export function escapeSucceeded(s: GameState) {
   count(s, "escapes");
   p.flags.notoriety = clamp((Number(p.flags.notoriety) || 0) + 10);
   delete p.flags.escapeFails;
+  delete p.flags.escapeTools;
   releaseFromPrison(s, "escape");
 }
 
@@ -315,6 +326,43 @@ export function escapeSucceeded(s: GameState) {
 const inPrison = (ctx: Ctx): string | false => (!ctx.p.prison ? "Only behind bars" : false);
 
 registerActions([
+  {
+    id: "prison-smuggle-tool",
+    label: "Smuggle Escape Gear",
+    emoji: "🪛",
+    group: "prison",
+    description: "Pocket something useful from the workshop (helps your escape)",
+    perYear: 2,
+    disabled: (ctx) => inPrison(ctx) || (escapeTools(ctx.p) >= 3 ? "My mattress is full of contraband already" : false),
+    run: (ctx) => {
+      const { s, p } = ctx;
+      const caughtChance = clamp(0.25 - ((p.stats.smarts - 50) / 50) * 0.1 - (p.prison?.gang ? 0.08 : 0), 0.05, 0.4);
+      if (chance(s, caughtChance)) {
+        addBehavior(p, -10);
+        result(ctx, {
+          title: "SHAKEDOWN",
+          emoji: "🔦",
+          tone: "bad",
+          text: pick(s, [
+            "A guard found the spoon I'd sharpened into a key. It was not a key. It was barely a spoon.",
+            "Cell search. They confiscated my contraband and my dignity.",
+          ]),
+          effects: [{ stat: "happiness", d: [-6, -2] }, { stress: 8 }],
+        });
+        delete p.flags.escapeTools;
+        return;
+      }
+      const item = pick(s, ["a screwdriver", "a guard's spare keycard", "a bag of pepper (for the dogs)", "a homemade smoke bomb", "a map of the vents", "a fake fire alarm trigger"]);
+      p.flags.escapeTools = escapeTools(p) + 1;
+      result(ctx, {
+        title: "CONTRABAND",
+        emoji: "🪛",
+        tone: "good",
+        text: `I smuggled ${item} back to my cell. Escape plan: loading.`,
+        effects: [{ stat: "happiness", d: [1, 3] }],
+      });
+    },
+  },
   {
     id: "prison-workout",
     label: "Work Out in the Yard",
