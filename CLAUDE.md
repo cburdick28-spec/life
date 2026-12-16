@@ -197,7 +197,7 @@ Any new JSON file must be imported in `content/cards.ts`.
 - **Crime families recruit** you with an invite popup after several successful crimes and notoriety.
 
 ## File ownership (parallel builders)
-Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, registry.ts, events.ts, life.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.
+Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, effects.ts, registry.ts, events.ts, ageUp.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.
 
 | Domain | Owns |
 |---|---|
