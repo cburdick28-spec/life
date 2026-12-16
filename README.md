@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌱 Lifespan
 
-## Getting Started
+**One life. Every choice.** A text-based life simulator in the browser. You're born, press **+1 year**, make questionable decisions, die, and carry on as your kid. Build a dynasty.
 
-First, run the development server:
+Everything is unlocked from the start. No ads, no paywalls, no premium tier.
+
+## Features
+
+- **Full life loop:** birth → school → university → career → love → kids → old age → death → play as your heir (unlimited generations)
+- **Careers:**
+  - 60+ jobs with promotions, raises and pensions
+  - special careers: fame (actor, musician, model, influencer), pro athlete, politics, astronaut, royalty, military, street hustle, founder
+- **Crime and justice:**
+  - 12 crimes with visible odds
+  - trials and lawyers
+  - prison with crews, riots, appeals, parole
+  - a burglary minigame and a prison-escape maze
+  - six crime families and record expungement
+- **Money:**
+  - houses, cars, boats and planes, with mortgages, renovations and selling
+  - Property Manager (tenants)
+  - stock market, businesses and IPOs
+  - daily attic heirlooms, Back Room auctions and a private museum
+- **People:** a full family tree, friends, dating, marriage, prenups, divorce, kids, grandkids, adoption, IVF, surrogacy, 30+ pet species (exotic included) and a will
+- **Activities:**
+  - gym, meditation and martial arts
+  - doctors and plastic surgery
+  - nightlife, a casino (blackjack, slots, roulette, horses) and lottery
+  - travel and emigration, licenses
+  - starting your own (very silly) movement
+- **Free powers:**
+  - ✨ **Creator Mode:** edit anyone's stats, looks or money; immortality
+  - ⏪ **Rewind:** go back to any birthday
+  - 🌬️ **Second Wind:** a free boost every 5 years
+  - 🔁 **Try Again:** replay the same birth
+- **Consequence echoes:** old choices come back years later
+- **Karma** quietly bends fate. **Stress** grinds you down.
+- **Weekly seeded challenges:** everyone gets the same starting life that week, and the archive of past challenges is free forever
+- **Badges, achievements, Family Legacy tree and a shareable life-recap card**
+- **Moddable JSON event cards** (`src/content/cards/*.json`)
+- **Layout:**
+  - mobile-first, with ring gauges and bottom tabs
+  - a 3-pane desktop layout
+  - keyboard shortcuts: Space = +1 year, 1–4 = choose
+
+## Tech
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · Zustand · Immer · seeded mulberry32 RNG · Vitest. Saves live in `localStorage`, and there's no backend.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest, including a fuzz test that plays 150 full lives
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Architecture, conventions and the content format are in [`CLAUDE.md`](./CLAUDE.md). The research behind the design is in [`docs/`](./docs).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Legal
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lifespan is an independent, original game. It isn't affiliated with or endorsed by any other life simulator or its makers. All names, text, art and characters are original. Real countries appear, but every person in the game is fictional.

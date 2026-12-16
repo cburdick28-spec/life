@@ -15,7 +15,7 @@ const FLAME = persona("elder-old-flame", { ageOffset: [-2, 2] });
 export const ELDER_EVENTS: EventDef[] = [
   // ---------------- passive ----------------
   { id: "elder-senior-discount", tag: "Milestone", minAge: 65, maxAge: 67, once: true, weight: 20, text: "I got my first senior discount. I've never felt so old and so financially savvy at the same time.", effects: [hap(3), cash([5, 20])] },
-  { id: "elder-hip-forecast", tag: "Health", minAge: 70, once: true, weight: 7, text: "My hip now predicts the weather better than the TV forecast. Rain tomorrow. Source: hip.", effects: [hp(-2), crazy(1)] },
+  { id: "elder-hip-forecast", tag: "Health", minAge: 70, once: true, weight: 7, text: "My hip now predicts the weather better than the TV forecast. Rain tomorrow. Source: hip.", effects: [hp(-1), crazy(1)] },
   { id: "elder-tech-help", tag: "Tech", minAge: 65, cooldown: 5, weight: 6, text: "I spent forty minutes on the phone learning to send a photo. I sent a picture of my own ear. Twice.", effects: [hap(-1), smt(1)] },
   { id: "elder-forgot-name", tag: "Life", minAge: 70, once: true, weight: 6, text: "I forgot the name of a friend I've known for fifty years and called them 'buddy' through an entire lunch. They did the exact same thing to me.", effects: [hap(2), smt(-1)] },
   { id: "elder-early-dinner", tag: "Life", minAge: 65, once: true, weight: 7, text: "I eat dinner at 4:30 now and I've never been happier. The restaurant is empty. The soup is hot. Life is good.", effects: [hap(4)], tone: "good" },
@@ -27,7 +27,8 @@ export const ELDER_EVENTS: EventDef[] = [
   { id: "elder-obituaries", tag: "Life", minAge: 70, cooldown: 5, weight: 5, text: "I read the obituaries over breakfast, as is now my custom. I've outlived three rivals this year. I'm winning.", effects: [hap(2), crazy(1)] },
   { id: "elder-epic-nap", tag: "Life", minAge: 65, once: true, weight: 6, text: "I took a nap so good I woke up unsure what decade it was. Highly recommended.", effects: [hap(3), hp(1)] },
   { id: "elder-candy-dish", tag: "Home", minAge: 65, once: true, weight: 5, text: "I keep a dish of hard candies by the front door now. Nobody has ever eaten one. They've fused into a single, eternal candy.", effects: [hap(2)] },
-  { id: "elder-knees", tag: "Health", minAge: 75, once: true, weight: 6, text: "My knees pop like bubble wrap when I stand up. Children giggle. I let them. It's my gift to the youth.", effects: [hp(-2), hap(1)] },
+  { id: "elder-knees", tag: "Health", minAge: 75, once: true, weight: 6, text: "My knees pop like bubble wrap when I stand up. Children giggle. I let them. It's my gift to the youth.", effects: [hp(-1), hap(1)] },
+  { id: "elder-water-aerobics", tag: "Health", minAge: 65, cooldown: 3, weight: 8, text: "I joined a water aerobics class. Twelve retirees, one instructor and a boom box from another era. My joints have never felt better.", effects: [hp([2, 4]), hap(3), ath(1)], tone: "good" },
   { id: "elder-cruise", tag: "Travel", minAge: 65, maxAge: 90, once: true, weight: 5, when: hasCash(3000), text: "I went on a seniors' cruise. Bingo every night, buffet every hour. I came back eight pounds heavier with a pen pal named Gloria.", effects: [cash([-3000, -1500]), hap(9), tally("vacations")], tone: "good" },
 
   // ---------------- choices ----------------

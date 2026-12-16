@@ -8,7 +8,7 @@ import { chance, int, pick } from "../rng";
 import type { Ctx, GameState, Player } from "../types";
 import { countryById } from "../world";
 import { endCareer, freeForTrack, payNet, randomCity, registerTrack, starPay, startTrack } from "./career";
-import { addStress, inK12, isStudent, scaled, sportById } from "./education";
+import { addStress, an, inK12, isStudent, scaled, sportById } from "./education";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -86,7 +86,7 @@ registerActions([
       p.flags[`smh_${pl.id}`] = handle;
       const start = int(s, 3, 40);
       addFollowers(s, start);
-      result(ctx, { title: pl.name, emoji: pl.emoji, tone: "good", text: `I made a ${pl.name} account: @${handle}. ${start} people followed me, including my mom and several robots.` });
+      result(ctx, { title: pl.name, emoji: pl.emoji, tone: "good", text: `I made ${an(pl.name)} account: @${handle}. ${start} people followed me, including my mom and several robots.` });
     },
   },
   {
@@ -366,7 +366,7 @@ registerTrack({
       c.level = lvl;
       c.title = ACTOR_TITLES[lvl];
       count(s, "promotions");
-      log(s, `🌟 Hollywood has decided: I'm now a ${c.title}.`, "major");
+      log(s, `🌟 Hollywood has decided: I'm now ${an(c.title)}.`, "major");
     }
     if (c.level >= 3 && c.meta.active && chance(s, 0.1)) {
       addFame(s, int(s, 6, 12));
@@ -412,7 +412,7 @@ registerActions([
       const kind = open.find((k) => k.id === vars.kind) ?? pick(s, open);
       touch(p);
       if (!chance(s, auditionOdds(p, kind))) {
-        result(ctx, { title: "Audition", emoji: kind.emoji, tone: "bad", text: pick(s, [`I auditioned for a ${kind.label.toLowerCase()}. They said "thank you" before I finished my first line.`, `The ${kind.label.toLowerCase()} role went to someone "with more of a vibe."`, "I tripped walking into the audition room. I did not recover."]), effects: [{ stat: "happiness", d: [-6, -2] }] });
+        result(ctx, { title: "Audition", emoji: kind.emoji, tone: "bad", text: pick(s, [`I auditioned for ${an(kind.label.toLowerCase())}. They said "thank you" before I finished my first line.`, `The ${kind.label.toLowerCase()} role went to someone "with more of a vibe."`, "I tripped walking into the audition room. I did not recover."]), effects: [{ stat: "happiness", d: [-6, -2] }] });
         addSkill(p, "Acting", 1);
         return;
       }
@@ -421,7 +421,7 @@ registerActions([
       const pay = starPay(s, kind.base, kind.top);
       const role = pick(s, ["a detective with a secret", "Corpse #3", "a sassy barista", "the villain's accountant", "a time-traveling dentist", "a lighthouse keeper with regrets", "a mysterious stranger", "the hero's annoying brother"]);
       payNet(s, pay, (net) => `My ${kind.label.toLowerCase()} paycheck: ${fmtMoney(net)} after taxes.`, "good");
-      result(ctx, { title: "Got the part!", emoji: kind.emoji, tone: "major", text: `I landed a role in a ${kind.label.toLowerCase()} as ${role}!`, effects: [{ fame: kind.fame }, { followers: [500, 20_000] }, { stat: "happiness", d: [6, 12] }] });
+      result(ctx, { title: "Got the part!", emoji: kind.emoji, tone: "major", text: `I landed a role in ${an(kind.label.toLowerCase())} as ${role}!`, effects: [{ fame: kind.fame }, { followers: [500, 20_000] }, { stat: "happiness", d: [6, 12] }] });
     },
   },
   {
@@ -504,7 +504,7 @@ registerTrack({
       c.level = lvl;
       c.title = MUSIC_TITLES[lvl];
       count(s, "promotions");
-      log(s, `🎶 The music world has spoken: I'm now a ${c.title}.`, "major");
+      log(s, `🎶 The music world has spoken: I'm now ${an(c.title)}.`, "major");
     }
     c.level = Math.max(c.level, lvl);
     c.title = MUSIC_TITLES[c.level];
@@ -537,7 +537,7 @@ registerActions([
       const band = vars.mode === "band" || (vars.mode === undefined && chance(s, 0.4)) ? bandName(s) : "";
       const genre = pick(s, GENRES);
       startTrack(s, "musician", { title: MUSIC_TITLES[0], company: band || "Solo", meta: { band, genre, songs: 0, albums: 0, hits: 0, released: 0, label: "" }, performance: 50 });
-      result(ctx, { title: band || "Solo career", emoji: "🎸", tone: "major", text: band ? `I started a ${genre} band called ${band}. We practice in a garage that smells like gasoline and dreams.` : `I'm going solo as a ${genre} artist. My bedroom is now a studio. My bed is now a desk.`, effects: [{ stat: "happiness", d: [5, 10] }] });
+      result(ctx, { title: band || "Solo career", emoji: "🎸", tone: "major", text: band ? `I started ${an(genre)} band called ${band}. We practice in a garage that smells like gasoline and dreams.` : `I'm going solo as ${an(genre)} artist. My bedroom is now a studio. My bed is now a desk.`, effects: [{ stat: "happiness", d: [5, 10] }] });
     },
   },
   {
@@ -802,7 +802,7 @@ registerTrack({
     const lvl = infLevel(p.fame.followers);
     if (lvl > c.level) {
       count(s, "promotions");
-      log(s, `📈 With ${fmtCount(p.fame.followers)} followers, I'm officially a ${INF_TITLES[lvl]}.`, "major");
+      log(s, `📈 With ${fmtCount(p.fame.followers)} followers, I'm officially ${an(INF_TITLES[lvl])}.`, "major");
     }
     c.level = lvl;
     c.title = INF_TITLES[lvl];

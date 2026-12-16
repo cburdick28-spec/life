@@ -9,7 +9,7 @@ import type { GameState, Player } from "../types";
 import { countryById } from "../world";
 import { endCareer, payNet, registerTrack, startTrack } from "./career";
 import { isFugitive } from "./crime";
-import { addStress, hasDegree, hasFelony, isStudent, majorsHeld, scaled } from "./education";
+import { addStress, hasDegree, hasFelony, isStudent, majorsHeld, scaled, an } from "./education";
 
 export interface OfficeDef {
   id: string;
@@ -162,7 +162,7 @@ function winOffice(s: GameState, o: OfficeDef) {
   if (p.career?.track === "politics") {
     p.flags.lastApproval = Number(p.career.meta.approval) || 50;
   } else if (p.career) {
-    endCareer(s, "replaced", `I resigned as a ${p.career.title} to take office.`);
+    endCareer(s, "replaced", `I resigned as ${an(p.career.title)} to take office.`);
   }
   startTrack(s, "politics", {
     title: officeTitle(s, o),

@@ -222,7 +222,7 @@ Builders: when testing, use only `npx tsc --noEmit`, `npx eslint <your files>` a
 
 ## UI conventions
 - Dark theme by default, mobile-first, max width `max-w-md`.
-- Bottom nav: Career · Assets · **[+ Age]** · People · Activities.
+- Mobile bottom tabs: Life · School/Work · People · Things · Do, plus a floating **+1 year** button. Desktop uses 3 panes (see UI layout).
 - Top-level panels (`CareerPanel`, `AssetsPanel`, `RelationshipsPanel`, `ActivitiesPanel`) render their own `<Sheet>`. Sub-panels (activity categories) render content only.
 - Use the shared kit in `components/ui.tsx`. Show unavailable rows disabled, with a reason ("Age 18+", "Need $5,000"), never hidden.
 - Never call `Math.random()` or `Date.now()` during render (Next 16 prerender rule). Do randomness only inside engine functions run by `act()`.

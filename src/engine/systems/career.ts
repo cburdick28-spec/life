@@ -5,7 +5,7 @@ import { addMoney, addStat, clamp, count, counter, createPerson, fmtMoney, log, 
 import { queueEvent } from "../events";
 import { registerActions, registerEvents, registerYearly } from "../registry";
 import { chance, int, pick, shuffle } from "../rng";
-import type { Career, Ctx, EventDef, GameState, Person, Player } from "../types";
+import type { Career, Ctx, EventDef, GameState, Player } from "../types";
 import { COUNTRIES, countryById } from "../world";
 import {
   addStress,
@@ -21,6 +21,7 @@ import {
   isStudent,
   scaled,
   yearRng,
+  an,
 } from "./education";
 
 // ---------------------------------------------------------------------------
@@ -565,7 +566,7 @@ export function hireJob(s: GameState, jobId: string, company?: string, silent = 
   const def = jobById(jobId);
   if (!def || !p.alive || p.prison) return false;
   const co = company || companyFor(s, def);
-  if (p.career) endCareer(s, "replaced", `I left my job as a ${p.career.title}.`);
+  if (p.career) endCareer(s, "replaced", `I left my job as ${an(p.career.title)}.`);
   const rung = def.ladder[0];
   p.career = {
     jobId: def.id,
@@ -581,7 +582,7 @@ export function hireJob(s: GameState, jobId: string, company?: string, silent = 
   };
   p.retired = false;
   spawnWorkNpcs(s, def.ladder[Math.min(def.ladder.length - 1, 2)].title, rung.title, int(s, 2, 4));
-  if (!silent) log(s, `💼 I got hired as a ${rung.title} at ${co}!`, "major");
+  if (!silent) log(s, `💼 I got hired as ${an(rung.title)} at ${co}!`, "major");
   return true;
 }
 
@@ -589,7 +590,7 @@ export function hirePartTime(s: GameState, ptId: string): boolean {
   const p = s.player;
   const j = partTimeById(ptId);
   if (!j || !p.alive || p.prison) return false;
-  if (p.career) endCareer(s, "replaced", `I left my job as a ${p.career.title}.`);
+  if (p.career) endCareer(s, "replaced", `I left my job as ${an(p.career.title)}.`);
   const hours = int(s, j.hours[0], j.hours[1]);
   const hourly = Math.round(j.wage * countryById(p.country).wealth * 100) / 100;
   p.career = {
@@ -644,7 +645,7 @@ export function fireFromJob(s: GameState, reason = "for poor performance") {
   count(s, "fired");
   p.flags.lastFiredAge = p.age;
   addStat(s, "happiness", -int(s, 8, 18));
-  endCareer(s, "fired", `🔥 I got fired from my job as a ${c.title} ${reason}.`);
+  endCareer(s, "fired", `🔥 I got fired from my job as ${an(c.title)} ${reason}.`);
 }
 
 /** Retire from a standard job. Pension = half salary × (years / 30), if performance wasn't red. */
@@ -661,7 +662,7 @@ export function retire(s: GameState): number {
   endCareer(s, "retired");
   p.retired = true;
   addStress(s, -25);
-  log(s, pension > 0 ? `🏖️ I retired as a ${title}. My pension pays ${fmtMoney(pension)} a year.` : `🏖️ I retired as a ${title}. No pension, but endless naps.`, "major");
+  log(s, pension > 0 ? `🏖️ I retired as ${an(title)}. My pension pays ${fmtMoney(pension)} a year.` : `🏖️ I retired as ${an(title)}. No pension, but endless naps.`, "major");
   return pension;
 }
 
@@ -693,9 +694,9 @@ function standardYear(s: GameState) {
     const hours = Number(c.meta.hours) || 0;
     const gross = hourly > 0 && hours > 0 ? Math.round(hourly * hours * 48) : c.salary;
     c.salary = gross;
-    payNet(s, gross, (net) => `I made ${fmtMoney(net)} working part-time as a ${c.title}.`);
+    payNet(s, gross, (net) => `I made ${fmtMoney(net)} working part-time as ${an(c.title)}.`);
   } else {
-    payNet(s, c.salary, (net) => `I took home ${fmtMoney(net)} after taxes as a ${c.title}.`);
+    payNet(s, c.salary, (net) => `I took home ${fmtMoney(net)} after taxes as ${an(c.title)}.`);
   }
 
   // firing
@@ -716,7 +717,7 @@ function standardYear(s: GameState) {
   }
   // fame-building jobs
   if (def?.fame && c.level >= 1) p.fame.fame = clamp(p.fame.fame + int(s, 0, c.level * 2));
-  if (pt && p.age >= 26 && chance(s, 0.15)) log(s, `I'm ${p.age} and still a ${c.title}. My manager is 19.`, "neutral");
+  if (pt && p.age >= 26 && chance(s, 0.15)) log(s, `I'm ${p.age} and still ${an(c.title)}. My manager is 19.`, "neutral");
 }
 
 function careerYear(s: GameState) {
@@ -733,7 +734,7 @@ function careerYear(s: GameState) {
   }
   if (p.prison) {
     const title = c.title;
-    endCareer(s, "prison", `I lost my job as a ${title} because I'm in prison.`);
+    endCareer(s, "prison", `I lost my job as ${an(title)} because I'm in prison.`);
     return;
   }
   const t = c.track ? TRACKS[c.track] : undefined;
@@ -781,6 +782,7 @@ export function applyForJob(s: GameState, jobId: string, company?: string): bool
   return queueEvent(s, "job-interview", undefined, {
     jobId: def.id,
     job: def.ladder[0].title,
+    ajob: an(def.ladder[0].title),
     company: company || companyFor(s, def),
     pct,
     q: int(s, 0, QUESTIONS.length - 1),
@@ -805,7 +807,7 @@ const interview: EventDef = {
       label: "Answer confidently",
       emoji: "😎",
       outcomes: [
-        { weight: hiredWeight((p) => 0.9 + p.hidden.charisma / 500), text: "I answered like I'd rehearsed it in the mirror, because I had. {company} hired me as a {job}!", tone: "good", effects: hireFx },
+        { weight: hiredWeight((p) => 0.9 + p.hidden.charisma / 500), text: "I answered like I'd rehearsed it in the mirror, because I had. {company} hired me as {ajob}!", tone: "good", effects: hireFx },
         { weight: rejectWeight((p) => 0.9 + p.hidden.charisma / 500), text: "I was confident. Too confident. They said they'd 'keep my résumé on file.' The file is a shredder.", tone: "bad", effects: rejectFx },
       ],
     },
@@ -821,8 +823,8 @@ const interview: EventDef = {
       label: "Crack a joke",
       emoji: "🤡",
       outcomes: [
-        { weight: hiredWeight((p) => 0.45 + p.hidden.charisma / 90), text: "My joke killed. The interviewer snorted coffee. {company} hired me on the spot as a {job}!", tone: "good", effects: hireFx },
-        { weight: rejectWeight((p) => 0.45 + p.hidden.charisma / 90), text: "My joke died in the room and nobody held a funeral. They walked me out personally.", tone: "bad", effects: rejectFx },
+        { weight: hiredWeight((p) => 0.4 + p.hidden.charisma / 120), text: "My joke killed. The interviewer snorted coffee. {company} hired me on the spot as {ajob}!", tone: "good", effects: hireFx },
+        { weight: rejectWeight((p) => 0.4 + p.hidden.charisma / 120), text: "My joke died in the room and nobody held a funeral. They walked me out personally.", tone: "bad", effects: rejectFx },
       ],
     },
     {
@@ -893,7 +895,7 @@ registerActions([
       if (chance(s, partTimeChance(s))) {
         hirePartTime(s, j.id);
         const c = s.player.career;
-        result(ctx, { title: "Hired!", emoji: j.emoji, tone: "good", text: `I got a part-time job as a ${j.title}! ${c ? `${fmtMoney(Number(c.meta.hourly) || 0)}/hour, ${c.meta.hours} hours a week.` : ""}`, effects: [{ stat: "happiness", d: [3, 7] }] });
+        result(ctx, { title: "Hired!", emoji: j.emoji, tone: "good", text: `I got a part-time job as ${an(j.title)}! ${c ? `${fmtMoney(Number(c.meta.hourly) || 0)}/hour, ${c.meta.hours} hours a week.` : ""}`, effects: [{ stat: "happiness", d: [3, 7] }] });
       } else {
         result(ctx, { title: "No luck", emoji: j.emoji, tone: "bad", text: `The ${j.title.toLowerCase()} gig went to someone's nephew. It's always someone's nephew.`, effects: [{ stat: "happiness", d: [-4, -1] }] });
       }
@@ -1021,7 +1023,7 @@ registerActions([
       const odds = clamp(0.1 + (c.performance - 60) / 60 + c.yearsInRole * 0.05, 0.03, 0.8);
       if (chance(s, odds)) {
         promote(s, true);
-        result(ctx, { title: "Promoted!", emoji: "📈", tone: "major", text: `I marched into my boss's office and asked for a promotion. I walked out a ${c.title}!`, effects: [{ stat: "happiness", d: [5, 10] }] });
+        result(ctx, { title: "Promoted!", emoji: "📈", tone: "major", text: `I marched into my boss's office and asked for a promotion. I walked out ${an(c.title)}!`, effects: [{ stat: "happiness", d: [5, 10] }] });
       } else {
         c.performance = clamp(c.performance - int(s, 5, 10));
         result(ctx, { title: "Not yet", emoji: "📈", tone: "bad", text: 'I asked for a promotion. My boss said "let\'s circle back." We will never circle back.', effects: [{ stat: "happiness", d: [-6, -2] }] });
@@ -1041,7 +1043,7 @@ registerActions([
       const title = c.title;
       endCareer(s, "quit");
       addStress(s, -15);
-      const lines = [`I quit my job as a ${title}. I didn't burn the bridge, I just stopped maintaining it.`, `I handed in my resignation as a ${title}. My stapler is coming with me.`, `I quit being a ${title}. The relief hit me like a warm towel.`];
+      const lines = [`I quit my job as ${an(title)}. I didn't burn the bridge, I just stopped maintaining it.`, `I handed in my resignation as ${an(title)}. My stapler is coming with me.`, `I quit being ${an(title)}. The relief hit me like a warm towel.`];
       result(ctx, { title: "Quit", emoji: "🚪", text: pick(s, lines), effects: [{ stat: "happiness", d: [2, 8] }] });
     },
   },
@@ -1240,7 +1242,7 @@ function militaryYear(s: GameState) {
   c.performance = clamp(c.performance + int(s, -6, 3) + effort * 2);
   addStress(s, int(s, 2, 6));
   c.salary = militaryPay(s, c);
-  payNet(s, c.salary, (net) => `The ${branchById(c.meta.branch)?.name ?? "military"} paid me ${fmtMoney(net)} as a ${c.title}.`);
+  payNet(s, c.salary, (net) => `The ${branchById(c.meta.branch)?.name ?? "military"} paid me ${fmtMoney(net)} as ${an(c.title)}.`);
   const ranks = militaryRanks(c);
   if (c.level < ranks.length - 1 && c.performance >= 65 && c.yearsInRole >= 2 && chance(s, 0.4)) {
     c.level += 1;
@@ -1277,7 +1279,7 @@ export function dischargeMilitary(s: GameState, mandatory = false) {
   p.flags.veteran = true;
   endCareer(s, "retired");
   addStress(s, -15);
-  log(s, `🎖️ ${mandatory ? "I aged out of service and was" : "I was"} honorably discharged as a ${title} after ${years} ${years === 1 ? "year" : "years"}.${pension ? ` Military pension: ${fmtMoney(pension)}/year.` : ""}`, "major");
+  log(s, `🎖️ ${mandatory ? "I aged out of service and was" : "I was"} honorably discharged as ${an(title)} after ${years} ${years === 1 ? "year" : "years"}.${pension ? ` Military pension: ${fmtMoney(pension)}/year.` : ""}`, "major");
 }
 
 registerTrack({
@@ -1328,7 +1330,7 @@ registerActions([
       c.title = militaryRanks(c)[0];
       c.salary = militaryPay(s, c);
       spawnWorkNpcs(s, officer ? "Colonel" : "Drill Sergeant", c.title, 2);
-      result(ctx, { title: "Enlisted", emoji: branch.emoji, tone: "major", text: `I enlisted in the ${branch.name} as a ${c.title}! My haircut is now a suggestion of a haircut.`, effects: [{ hidden: "discipline", d: [3, 8] }, { stat: "health", d: [1, 4] }] });
+      result(ctx, { title: "Enlisted", emoji: branch.emoji, tone: "major", text: `I enlisted in the ${branch.name} as ${an(c.title)}! My haircut is now a suggestion of a haircut.`, effects: [{ hidden: "discipline", d: [3, 8] }, { stat: "health", d: [1, 4] }] });
     },
   },
   {
@@ -1501,7 +1503,7 @@ registerTrack({
     c.yearsTotal += 1;
     count(s, "yearsWorked");
     const phase = String(c.meta.phase ?? "academy");
-    payNet(s, c.salary, (net) => (phase === "agency" ? `The space agency paid me ${fmtMoney(net)} as a ${c.title}.` : `My academy stipend paid ${fmtMoney(net)}.`));
+    payNet(s, c.salary, (net) => (phase === "agency" ? `The space agency paid me ${fmtMoney(net)} as ${an(c.title)}.` : `My academy stipend paid ${fmtMoney(net)}.`));
     if (phase === "academy") {
       const avg = ((Number(c.meta.fit) || 0) + (Number(c.meta.flight) || 0) + (Number(c.meta.tech) || 0)) / 3;
       c.performance = clamp(Math.round(avg));
@@ -1763,7 +1765,7 @@ registerTrack({
     if (lvl > c.level) {
       c.level = lvl;
       count(s, "promotions");
-      log(s, `📈 The streets know my name. I'm now a ${HUSTLE_TITLES[lvl]}.`, "major");
+      log(s, `📈 The streets know my name. I'm now ${an(HUSTLE_TITLES[lvl])}.`, "major");
     }
     c.level = lvl;
     c.title = HUSTLE_TITLES[lvl];

@@ -29,6 +29,13 @@ registerAchievements([
   { id: "investor", name: "Stonks", emoji: "📈", description: "Own stocks.", check: (s) => s.holdings.some((h) => h.shares > 0) },
   { id: "philanthropist", name: "Big Heart", emoji: "🤝", description: "Donate $100,000 total.", check: (s) => counter(s, "donated") >= 100_000 },
   { id: "jackpot", name: "Jackpot!", emoji: "🎰", description: "Win a lottery prize.", check: (s) => counter(s, "lotteryWins") >= 1 },
+  { id: "flipper", name: "House Flipper", emoji: "🔨", description: "Sell 3 houses.", check: (s) => counter(s, "housesSold") >= 3 },
+  { id: "legendary-find", name: "Attic Archaeologist", emoji: "🏺", description: "Find a legendary heirloom.", check: (s) => counter(s, "legendaryFinds") >= 1 },
+  { id: "auction", name: "Going, Going, Gone", emoji: "🔨", description: "Win an auction in the Back Room.", check: (s) => counter(s, "auctionsWon") >= 1 },
+  { id: "ipo", name: "Ring the Bell", emoji: "🔔", description: "Take a business public.", check: (s) => counter(s, "ipos") >= 1 },
+  { id: "failed-biz", name: "Fail Fast", emoji: "📉", description: "Watch a business go under.", check: (s) => counter(s, "businessesFailed") >= 1 },
+  { id: "rent-king", name: "Rent Collector", emoji: "🧾", description: "Collect $250,000 in rent.", check: (s) => counter(s, "rentIncome") >= 250_000 },
+  { id: "bankrupt", name: "Fresh Start", emoji: "🧨", description: "Declare bankruptcy.", check: (s) => counter(s, "bankruptcies") >= 1 },
   // school & work
   { id: "graduate", name: "Diploma", emoji: "🎓", description: "Graduate high school.", check: (s) => s.player.education.highSchoolGrad },
   { id: "degree", name: "Degree Holder", emoji: "📜", description: "Earn a university degree.", check: (s) => s.player.education.degrees.length >= 1 },

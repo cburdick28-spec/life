@@ -8,7 +8,7 @@ import { chance, int, pick } from "../rng";
 import type { Effect, GameState, Person, Player } from "../types";
 import { countryById } from "../world";
 import { endCareer, registerSpecialLink } from "./career";
-import { addStress, scaled } from "./education";
+import { addStress, scaled, an } from "./education";
 
 const CROWN_TITLES = ["King", "Queen"];
 const RULER_ROLES = ["mother", "father", "grandmother", "grandfather", "brother", "sister", "stepmother", "stepfather"];
@@ -38,7 +38,7 @@ export function ascend(s: GameState, reason = "") {
   r.title = monarchTitle(p);
   r.heirRank = 0;
   r.respect = Math.max(r.respect, 50);
-  if (p.career) endCareer(s, "replaced", `I gave up my job as a ${p.career.title}. Monarchs don't clock in.`);
+  if (p.career) endCareer(s, "replaced", `I gave up my job as ${an(p.career.title)}. Monarchs don't clock in.`);
   const country = countryById(r.country || p.country).name;
   log(s, `👑 ${reason}I was crowned ${r.title} of ${country}!${p.age < 18 ? " A council of regents will 'help' until I'm 18." : ""}`, "major");
   addStress(s, 10);

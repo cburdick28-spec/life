@@ -206,6 +206,14 @@ export const isCC = (p: Player) => p.education.stage === "university" && !!p.fla
 export const sportsOf = (p: Player) => p.education.clubs.filter((c) => c.startsWith("sport:")).map((c) => c.slice(6));
 export const clubsOf = (p: Player) => p.education.clubs.filter((c) => !c.startsWith("sport:"));
 
+/** "a Cashier" / "an Open Mic Comic" / "an MD". */
+export function an(w: string): string {
+  const word = String(w ?? "").trim();
+  const initialism = /^[A-Z]{2,}\b/.test(word);
+  const vowel = initialism ? /^[AEFHILMNORSX]/.test(word) : /^[aeiou]/i.test(word) && !/^(uni|use|usu|eu|one|once)/i.test(word);
+  return `${vowel ? "an" : "a"} ${word}`;
+}
+
 /** Move the stress bar (types.ts Player.stress). */
 export function addStress(s: GameState, d: number) {
   s.player.stress = clamp((s.player.stress ?? 0) + d);
@@ -389,7 +397,7 @@ export function gradReason(s: GameState, g: GradDef): string | false {
     const fits = MAJORS.filter((m) => m.grad.includes(g.id)).slice(0, 3).map((m) => m.name);
     return `Needs a major like ${fits.join(", ")}`;
   }
-  if (g.id !== "phd" && hasDegree(p, g.degree)) return `Already have a ${g.degree}`;
+  if (g.id !== "phd" && hasDegree(p, g.degree)) return `Already have ${an(g.degree)}`;
   if (p.stats.smarts < g.minSmarts - 25) return `Smarts ${g.minSmarts - 25}+`;
   if (p.career && !p.career.partTime) return "Quit your full-time job first";
   return false;
@@ -758,7 +766,6 @@ function loansYear(s: GameState) {
 
 function educationYear(s: GameState) {
   const p = s.player;
-  const e = p.education;
   // Prison pauses school entirely (prison.ts stores/restores the K-12 stage in flags.prisonSchool).
   if (p.prison) {
     loansYear(s);
