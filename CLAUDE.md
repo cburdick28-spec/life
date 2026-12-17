@@ -217,7 +217,7 @@ Any new JSON file must be imported in `content/cards.ts`.
 - **Sports leagues** (`systems/leagues.ts` data + sim, `systems/proLeague.ts` seasons/offers):
   - All names are original; never use real league or club names.
   - Football (soccer): Spain (Primera/Segunda/Tercera Liga), England (Crown League One–Three), Germany (Erste/Zweite/Dritte Liga), Italy (Serie Uno/Due/Tre) and France (Ligue Première/Seconde/Troisième). 16 clubs per division; top 3 promoted, bottom 3 relegated; the top 4 of each first division play the Continental Cup.
-  - Gridiron: National Gridiron League (32 teams, 12-team playoffs).
+  - Gridiron: National Gridiron League (32 teams, 12-team playoffs). Dynasty: `DYNASTY_TEAM` = "New England Harborhawks" (original name, never "Patriots") is always elite (strength ~89–95) and gridiron draftees land there 80% of the time (`DYNASTY_DRAFT_ODDS`). Old saves' "Boston Harborhawks" is renamed via `LEGACY_TEAM_NAMES`.
   - Hoops: Premier Hoops Association (30 teams) plus the Hoops Development League (24), with call-ups between them.
   - Pro athletes in these sports get a league and club at the draft (division by rating). Each season simulates the real table (`meta.table`, `meta.pos`); titles and playoffs replace the generic title roll, and transfer offers or call-ups arrive as popups.
   - Fans can browse every table and go to games (Do → Sports Leagues).

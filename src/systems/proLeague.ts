@@ -11,6 +11,7 @@ import {
   leagueById,
   ordinal,
   packTable,
+  LEGACY_TEAM_NAMES,
   pickTeam,
   simulatePlayoffs,
   simulateTable,
@@ -39,6 +40,7 @@ function moveClub(c: Career, to: League, team: string, from?: League) {
 export function leagueSeason(s: GameState, c: Career, rating: number, injured: boolean, addFame: (s: GameState, d: number) => void): boolean {
   const league = leagueById(c.meta.league);
   if (!league) return false;
+  if (LEGACY_TEAM_NAMES[c.company]) c.company = LEGACY_TEAM_NAMES[c.company];
   const team = c.company;
   const year = s.year;
   const strength = clubStrength(league, team, year, rating, injured);

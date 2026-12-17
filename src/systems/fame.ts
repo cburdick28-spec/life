@@ -10,7 +10,7 @@ import type { Ctx, GameState, Player } from "@/engine/types";
 import { countryById } from "@/engine/world";
 import { endCareer, freeForTrack, payNet, randomCity, registerTrack, starPay, startTrack } from "./career";
 import { addStress, an, inK12, isStudent, scaled, sportById } from "./education";
-import { draftLeague, leagueById, leagueSportOf, ordinal, pickTeam } from "./leagues";
+import { DYNASTY_DRAFT_ODDS, DYNASTY_TEAM, draftLeague, leagueById, leagueSportOf, ordinal, pickTeam } from "./leagues";
 import { leagueSeason, offseasonOffers } from "./proLeague";
 
 // ---------------------------------------------------------------------------
@@ -1095,7 +1095,7 @@ registerActions([
       const rating = clamp(Math.round(p.hidden.athleticism * 0.65 + int(s, 5, 20)));
       const ls = leagueSportOf(sport.id);
       const lg = ls ? draftLeague(ls, rating, p.country, int(s, 0, 999) / 1000) : undefined;
-      const team = lg ? pickTeam(lg, int(s, 0, 999) / 1000) : sport.team ? teamName(s) : sport.league;
+      const team = lg ? (lg.teams.includes(DYNASTY_TEAM) && chance(s, DYNASTY_DRAFT_ODDS) ? DYNASTY_TEAM : pickTeam(lg, int(s, 0, 999) / 1000)) : sport.team ? teamName(s) : sport.league;
       const leagueName = lg ? lg.name : sport.league;
       const salary = Math.round((contractValue(s, sport, rating) * (lg?.pay ?? 1)) / 1000) * 1000;
       const years = int(s, 2, 4);

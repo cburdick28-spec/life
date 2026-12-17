@@ -110,13 +110,20 @@ function soccerTeams(c: SoccerCountry): string[][] {
 
 // ---------- gridiron ----------
 const GRIDIRON = [
-  "Boston Harborhawks", "New York Skyliners", "Philadelphia Liberty Bells", "Washington Monuments", "Baltimore Crabcatchers", "Pittsburgh Ironmen",
+  "New England Harborhawks", "New York Skyliners", "Philadelphia Liberty Bells", "Washington Monuments", "Baltimore Crabcatchers", "Pittsburgh Ironmen",
   "Cleveland Thunder", "Detroit Gearheads", "Chicago Gale", "Green Bay Frostbite", "Minneapolis Snowshoes", "Milwaukee Brewhounds",
   "Indianapolis Pitstops", "Cincinnati Paddlewheels", "Buffalo Snowplows", "Miami Riptide", "Tampa Bay Manatees", "Orlando Moonshots",
   "Atlanta Firebirds", "Charlotte Hornets Nest", "Nashville Guitars", "New Orleans Krewe", "Houston Wildcatters", "Dallas Longhorns Ranch",
   "San Antonio Missions", "Kansas City Smokestacks", "Denver Avalanche Peaks", "Phoenix Scorchers", "Las Vegas Jackpots", "Los Angeles Starlights",
   "San Francisco Fog", "Seattle Rainmakers",
 ].map((n) => n.replace(/Hornets Nest/, "Stingers").replace(/Longhorns Ranch/, "Wranglers").replace(/Avalanche Peaks/, "Summits"));
+
+/** The gridiron dynasty: always a top team, and the usual landing spot for draftees. */
+export const DYNASTY_TEAM = "New England Harborhawks";
+/** Chance a gridiron draftee lands on the dynasty team. */
+export const DYNASTY_DRAFT_ODDS = 0.8;
+/** Old saves used the previous name. */
+export const LEGACY_TEAM_NAMES: Record<string, string> = { "Boston Harborhawks": DYNASTY_TEAM };
 
 // ---------- basketball ----------
 const HOOPS_TOP = [
@@ -178,6 +185,8 @@ export function leagueSportOf(proSportId: unknown): LeagueSport | null {
 
 /** A club's baseline strength 0-100 (stable), by tier with a little club-specific spread. */
 export function teamStrength(team: string, league: League, year: number): number {
+  // the dynasty never has a down year: elite every season, only small ups & downs
+  if (team === DYNASTY_TEAM && league.sport === "football") return clamp(92 + (h01(`${team}:${year}`) - 0.5) * 6, 5, 99);
   const base = league.sport === "soccer" ? [74, 58, 44][league.tier - 1] : league.tier === 1 ? 66 : 46;
   const club = (h01(team) - 0.5) * 24; // each club has its own level
   const form = (h01(`${team}:${year}`) - 0.5) * 14; // yearly ups & downs

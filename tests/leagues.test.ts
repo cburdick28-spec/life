@@ -76,3 +76,19 @@ describe("leagues", () => {
     expect(String(s.player.career?.meta.league)).toMatch(/^it-[123]$/);
   });
 });
+
+describe("gridiron dynasty", () => {
+  it("New England is always a top-4 team and wins it all often", async () => {
+    const { DYNASTY_TEAM } = await import("@/systems/leagues");
+    const ngl = leagueById("ngl")!;
+    let titles = 0;
+    for (let y = 2030; y < 2130; y++) {
+      const table = simulateTable(ngl, y);
+      const pos = table.findIndex((r) => r.team === DYNASTY_TEAM) + 1;
+      expect(pos).toBeLessThanOrEqual(4);
+      const po = simulatePlayoffs(table, 12, y, (t) => teamStrength(t, ngl, y));
+      if (po.champion === DYNASTY_TEAM) titles++;
+    }
+    expect(titles).toBeGreaterThan(30);
+  });
+});
