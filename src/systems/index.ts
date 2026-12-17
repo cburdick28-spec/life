@@ -19,3 +19,5 @@ import "./activities";
 import "./cult";
 import "./hobbies";
 import "./goals";
+import "./leagues";
+import "./proLeague";

@@ -214,6 +214,13 @@ Any new JSON file must be imported in `content/cards.ts`.
   - Each chapter is a `manual` popup. The `next(arc, chapter, [minYears, maxYears])` effect schedules the following chapter and carries `vars` (names) forward; `end(arc, ending)` finishes the arc.
   - Max 2 arcs active at once. Progress is stored in `p.flags["arc:<id>"]`, endings in `p.flags["arcDone:<id>"]`.
   - Starter events roll character names inside `when` (via `nameVar`).
+- **Sports leagues** (`systems/leagues.ts` data + sim, `systems/proLeague.ts` seasons/offers):
+  - All names are original; never use real league or club names.
+  - Football (soccer): Spain (Primera/Segunda/Tercera Liga), England (Crown League One–Three), Germany (Erste/Zweite/Dritte Liga), Italy (Serie Uno/Due/Tre) and France (Ligue Première/Seconde/Troisième). 16 clubs per division; top 3 promoted, bottom 3 relegated; the top 4 of each first division play the Continental Cup.
+  - Gridiron: National Gridiron League (32 teams, 12-team playoffs).
+  - Hoops: Premier Hoops Association (30 teams) plus the Hoops Development League (24), with call-ups between them.
+  - Pro athletes in these sports get a league and club at the draft (division by rating). Each season simulates the real table (`meta.table`, `meta.pos`); titles and playoffs replace the generic title roll, and transfer offers or call-ups arrive as popups.
+  - Fans can browse every table and go to games (Do → Sports Leagues).
 
 ## File ownership (parallel builders)
 Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, effects.ts, registry.ts, events.ts, ageUp.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.

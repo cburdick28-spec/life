@@ -10,6 +10,8 @@ import type { Ctx, GameState, Player } from "@/engine/types";
 import { countryById } from "@/engine/world";
 import { endCareer, freeForTrack, payNet, randomCity, registerTrack, starPay, startTrack } from "./career";
 import { addStress, an, inK12, isStudent, scaled, sportById } from "./education";
+import { draftLeague, leagueById, leagueSportOf, ordinal, pickTeam } from "./leagues";
+import { leagueSeason, offseasonOffers } from "./proLeague";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -996,16 +998,20 @@ registerTrack({
     const injured = Number(c.meta.injured) || 0;
     const seasons = (Number(c.meta.seasons) || 0) + 1;
     c.meta.seasons = seasons;
+    const inLeague = !!leagueById(c.meta.league);
     if (injured > 0) {
       c.meta.injured = injured - 1;
       rating = clamp(rating - int(s, 2, 6));
       log(s, `I spent the season on the injured list watching ${sport.team ? `the ${c.company}` : "my rivals"} from the sideline.`, "bad");
+      if (inLeague) leagueSeason(s, c, rating, true, addFame);
     } else {
       const [line, val] = sport.season(s, rating);
       c.meta.statTotal = (Number(c.meta.statTotal) || 0) + val;
       c.meta.best = Math.max(Number(c.meta.best) || 0, val);
       log(s, `${sport.emoji} Season ${seasons}${sport.team ? ` with the ${c.company}` : ` on the ${sport.league}`}: ${line}.`, rating >= 80 ? "good" : "neutral");
-      if (rating >= 80 && chance(s, sport.team ? 0.15 : 0.12)) {
+      if (inLeague) {
+        if (leagueSeason(s, c, rating, false, addFame)) c.meta.titles = (Number(c.meta.titles) || 0) + 1;
+      } else if (rating >= 80 && chance(s, sport.team ? 0.15 : 0.12)) {
         c.meta.titles = (Number(c.meta.titles) || 0) + 1;
         addFame(s, int(s, 5, 10));
         log(s, sport.team ? "🏆 WE WON THE CHAMPIONSHIP! I cried into a trophy in front of 40,000 people." : "🏆 I won the season championship! I bit the trophy. It tasted like victory and metal.", "major");
@@ -1049,17 +1055,19 @@ registerTrack({
         return;
       }
       const yrs = int(s, 1, 5);
-      c.salary = contractValue(s, sport, rating);
+      c.salary = Math.round((contractValue(s, sport, rating) * (leagueById(c.meta.league)?.pay ?? 1)) / 1000) * 1000;
       c.meta.contractYears = yrs;
       log(s, `✍️ I signed a new ${yrs}-year deal worth ${fmtMoney(c.salary)} a year.`, "good");
     }
+    if (leagueById(c.meta.league) && !(Number(c.meta.injured) > 0)) offseasonOffers(s, c, rating);
   },
   bars: (s) => [{ label: "Rating", value: Number(s.player.career?.meta.rating) || 0, emoji: "📊" }, { label: "Fame", value: s.player.fame.fame, emoji: "🌟" }],
   info: (s) => {
     const m = s.player.career?.meta ?? {};
     const sp = proSportById(m.sport);
+    const lg = leagueById(m.league);
     return [
-      `${sp?.league ?? "Pro league"}${sp?.team ? ` · ${s.player.career?.company}` : ""}`,
+      lg ? `${lg.flag} ${lg.name} · ${s.player.career?.company}${Number(m.pos) ? ` · last season: ${ordinal(Number(m.pos))}` : ""}` : `${sp?.league ?? "Pro league"}${sp?.team ? ` · ${s.player.career?.company}` : ""}`,
       `Contract: ${Number(m.contractYears) || 0} yr left · Seasons: ${Number(m.seasons) || 0} · Titles: ${Number(m.titles) || 0}`,
       Number(m.injured) > 0 ? "🩹 Injured" : "Healthy",
     ];
@@ -1085,11 +1093,14 @@ registerActions([
         return;
       }
       const rating = clamp(Math.round(p.hidden.athleticism * 0.65 + int(s, 5, 20)));
-      const team = sport.team ? teamName(s) : sport.league;
-      const salary = contractValue(s, sport, rating);
+      const ls = leagueSportOf(sport.id);
+      const lg = ls ? draftLeague(ls, rating, p.country, int(s, 0, 999) / 1000) : undefined;
+      const team = lg ? pickTeam(lg, int(s, 0, 999) / 1000) : sport.team ? teamName(s) : sport.league;
+      const leagueName = lg ? lg.name : sport.league;
+      const salary = Math.round((contractValue(s, sport, rating) * (lg?.pay ?? 1)) / 1000) * 1000;
       const years = int(s, 2, 4);
-      startTrack(s, "athlete", { title: `Rookie ${sport.name === "MMA" ? "Fighter" : `${sport.name} Player`}`, company: team, salary, meta: { sport: sport.id, rating, seasons: 0, contractYears: years, injured: 0, titles: 0, statTotal: 0, best: 0 }, performance: rating });
-      result(ctx, { title: "Drafted!", emoji: sport.emoji, tone: "major", text: sport.team ? `The ${team} drafted me into the ${sport.league}! ${years} years, ${fmtMoney(salary)} a year. My mom screamed so loud a neighbor called the police.` : `I turned pro on the ${sport.league}! Projected earnings: ${fmtMoney(salary)} a year if I keep winning.`, effects: [{ fame: [4, 10] }, { followers: [5_000, 80_000] }, { stat: "happiness", d: [12, 20] }] });
+      startTrack(s, "athlete", { title: `Rookie ${sport.name === "MMA" ? "Fighter" : `${sport.name} Player`}`, company: team, salary, meta: { sport: sport.id, rating, seasons: 0, contractYears: years, injured: 0, titles: 0, statTotal: 0, best: 0, ...(lg ? { league: lg.id } : {}) }, performance: rating });
+      result(ctx, { title: "Drafted!", emoji: sport.emoji, tone: "major", text: sport.team ? `The ${team} signed me into the ${leagueName}! ${years} years, ${fmtMoney(salary)} a year. My mom screamed so loud a neighbor called the police.` : `I turned pro on the ${sport.league}! Projected earnings: ${fmtMoney(salary)} a year if I keep winning.`, effects: [{ fame: [4, 10] }, { followers: [5_000, 80_000] }, { stat: "happiness", d: [12, 20] }] });
     },
   },
   {

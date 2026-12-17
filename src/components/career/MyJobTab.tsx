@@ -1,4 +1,5 @@
 "use client";
+import { MyLeague } from "./LeagueTable";
 // My Job: performance, pay, actions, boss/coworkers for jobs; bars & actions for special careers;
 // plus the royal court and any running campaign.
 import { useState } from "react";
@@ -109,6 +110,7 @@ function TrackView(props: PanelProps) {
           </ul>
         ) : null}
       </Card>
+      {c.track === "athlete" ? <MyLeague s={s} /> : null}
       {c.track === "hustle" ? <HustlePicker {...props} /> : null}
       <Actions {...props} group={t.group} title={t.name} exclude={c.track === "hustle" ? ["hustle-work"] : undefined} />
       <Actions {...props} group="job" title="Career" />

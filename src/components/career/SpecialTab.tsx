@@ -160,7 +160,7 @@ function AthletePicker(props: PanelProps & { reason: string | false }) {
         <Chips options={PRO_SPORTS.map((x) => ({ id: x.id, label: x.name, emoji: x.emoji }))} value={sport} onChange={setSport} />
       </div>
       <div className="mb-3 flex items-center justify-between text-xs text-white/60">
-        <span>{sp.league}</span>
+        <span>{sp.id === "soccer" ? "Crown League · Primera Liga · Erste Liga · Serie Uno · Ligue Première (+2 lower divisions each)" : sp.id === "football" ? "National Gridiron League" : sp.id === "basketball" ? "Premier Hoops Association (or the Development League)" : sp.league}</span>
         {!reason ? <Odds p={draftOdds(s, sp.id)} label="Draft" /> : null}
       </div>
       <StartButton {...props} t={TRACKS.athlete} reason={reason} vars={{ sport }} />
