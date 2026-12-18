@@ -409,14 +409,15 @@ export function decider(v: Vars, made: boolean): DerbyGame {
 function derbyIntro(ctx: Ctx): string {
   const v = ctx.vars;
   const sport = String(v.sport);
-  const g1 = `${v.g1us}-${v.g1them}`;
+  const known = v.g1us !== undefined && v.g1them !== undefined;
+  const g1 = known ? `${v.g1us}-${v.g1them}` : "";
   const trash = Number(v.trash) === 1 ? ` The ${v.opp} fans brought a banner about my quote from this week. It's huge. It's spelled wrong. It still hurts.` : "";
   if (sport === "soccer") {
-    const first = Number(v.g1us) > Number(v.g1them) ? `We won the first leg ${g1}` : Number(v.g1us) < Number(v.g1them) ? `We lost the first leg ${g1}` : `The first leg ended ${g1}`;
+    const first = !known ? "The first leg is history" : Number(v.g1us) > Number(v.g1them) ? `We won the first leg ${g1}` : Number(v.g1us) < Number(v.g1them) ? `We lost the first leg ${g1}` : `The first leg ended ${g1}`;
     return `DERBY DAY against the ${v.opp}. ${first}, and now the second leg is level on aggregate deep into stoppage time. Penalty to us. Bragging rights for a whole year ride on my right foot.${trash}`;
   }
   const g1w = Number(v.g1us) > Number(v.g1them);
-  const series = `${g1w ? "We won" : "We lost"} the first meeting ${g1}`;
+  const series = known ? `${g1w ? "We won" : "We lost"} the first meeting ${g1}` : "The first meeting is history";
   if (sport === "football") return `Rivalry rematch against the ${v.opp}. ${series}, and this one settles the season series. Down 4, fourth & goal, the clock basically dead. Coach hands me the call sheet like it's a winning lottery ticket or a bomb.${trash}`;
   return `Rivalry rematch against the ${v.opp}. ${series}, and this one settles the season series. Down 1, a second left, I just got fouled. Two free throws. Their whole student section is wearing the same terrifying mask.${trash}`;
 }
