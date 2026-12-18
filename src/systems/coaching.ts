@@ -9,6 +9,7 @@ import { chance, int, pick } from "@/engine/rng";
 import type { Career, GameState, Player } from "@/engine/types";
 import { endCareer, freeForTrack, payNet, registerTrack, starPay, startTrack } from "./career";
 import { addStress } from "./education";
+import { coachDerby, rivalInfo } from "./rivalry";
 import {
   DYNASTY_TEAM,
   LEAGUES,
@@ -179,6 +180,7 @@ export function coachSeason(s: GameState) {
   if (lvl > c.level) count(s, "promotions");
   c.level = lvl;
   c.title = coachTitle(sport, lvl);
+  coachDerby(s, c, league, table, strength, won);
   addStress(s, int(s, 3, 8) + (bad ? 6 : 0));
   payNet(s, c.salary, (net) => `My coaching contract paid ${fmtMoney(net)} after taxes.`, "good");
   // sacked?
@@ -247,6 +249,7 @@ registerTrack({
     return [
       `${lg ? `${lg.flag} ${lg.name}` : "League"} · ${c.company}${Number(c.meta.pos) ? ` · last season: ${ordinal(Number(c.meta.pos))}` : ""}`,
       `Seasons: ${Number(c.meta.seasons) || 0} · Titles: ${Number(c.meta.titles) || 0}${Number(c.meta.warned) ? " · ⚠️ on thin ice" : ""}`,
+      ...rivalInfo(s),
     ];
   },
   order: 5,

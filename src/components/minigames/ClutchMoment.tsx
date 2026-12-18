@@ -31,6 +31,7 @@ export default function ClutchMoment({ s, onPass }: { s: GameState; onPass: () =
   });
   if (!cur || !vars) return null;
   const { def, ctx } = cur;
+  const derby = vars.kind === "derby";
   const finish = (input: number[]) => act((d) => void playClutch(d, input));
 
   return (
@@ -39,7 +40,7 @@ export default function ClutchMoment({ s, onPass }: { s: GameState; onPass: () =
       <div className="bg-gradient-to-br from-amber-400/25 via-transparent to-pink-500/25 px-5 pb-4 pt-5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="text-4xl">{EMOJI[spec.sport]}</div>
-          <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">⏱️ Clutch moment</span>
+          <span className="rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">{derby ? "⚔️ Derby day" : "⏱️ Clutch moment"}</span>
         </div>
         <h2 className="text-xl font-black tracking-wide">{fillText(def.title ?? "", ctx)}</h2>
         {!playing ? <p className="mt-1.5 text-[15px] leading-relaxed text-white/90">{eventText(def, ctx)}</p> : null}
@@ -59,6 +60,8 @@ export default function ClutchMoment({ s, onPass }: { s: GameState; onPass: () =
               <Pill tone="gold">My rating {spec.rating}</Pill>
               <Pill tone="neutral">Opponent {spec.opp}</Pill>
               {spec.final ? <Pill tone="bad">🏆 Final</Pill> : null}
+              {derby ? <Pill tone="bad">⚔️ vs {String(vars.opp)}</Pill> : null}
+              {derby && Number(vars.trash) === 1 ? <Pill tone="gold">🗣️ Trash talk: stakes up</Pill> : null}
             </div>
             <button
               type="button"

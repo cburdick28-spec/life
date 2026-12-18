@@ -26,3 +26,4 @@ import "./academy";
 import "./nationalTeam";
 import "./coaching";
 import "./clutch";
+import "./rivalry";

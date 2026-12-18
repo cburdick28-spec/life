@@ -13,6 +13,7 @@ import { addStress, an, inK12, isStudent, scaled, sportById } from "./education"
 import { DYNASTY_DRAFT_ODDS, DYNASTY_TEAM, draftLeague, leagueById, leagueSportOf, ordinal, pickTeam } from "./leagues";
 import { leagueSeason, offseasonOffers } from "./proLeague";
 import { clubAftermath, clubInfo, onAthleteRetire } from "./clubLife";
+import { clearPendingDerby, rivalInfo } from "./rivalry";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -966,6 +967,7 @@ export function retireAthlete(s: GameState, line?: string) {
   if (!c || c.track !== "athlete") return;
   p.flags.retiredAthlete = true;
   s.queue = s.queue.filter((e) => e.eventId !== "clutch-moment");
+  clearPendingDerby(s);
   const seasons = Number(c.meta.seasons) || 0;
   const titles = Number(c.meta.titles) || 0;
   onAthleteRetire(s, c);
@@ -1079,6 +1081,7 @@ registerTrack({
       `Contract: ${Number(m.contractYears) || 0} yr left · Seasons: ${Number(m.seasons) || 0} · Titles: ${Number(m.titles) || 0}`,
       Number(m.injured) > 0 ? "🩹 Injured" : "Healthy",
       ...clubInfo(s),
+      ...rivalInfo(s),
     ];
   },
   order: 0,

@@ -16,7 +16,7 @@ import { LEAGUES, leagueById, packTable, teamStrength, unpackTable, type League,
 export const CLUTCH_EVENT = "clutch-moment";
 export const isClutchEvent = (id: string | undefined) => id === CLUTCH_EVENT;
 
-export type ClutchKind = "title" | "relegation" | "promotion" | "cup" | "playoff";
+export type ClutchKind = "title" | "relegation" | "promotion" | "cup" | "playoff" | "derby";
 /** flip: the result is currently bad and a make turns it good. hold: currently good, a miss turns it bad. glory: already good, a make is extra. */
 export type ClutchStake = "flip" | "hold" | "glory";
 
@@ -25,6 +25,21 @@ export const CLOSE_RACE = 3;
 /** Chance a qualifying season actually produces a popup. */
 export const MOMENT_ODDS: Record<ClutchStake, number> = { flip: 0.8, hold: 0.8, glory: 0.5 };
 export const PLAYOFF_FLIP_SHARE = 0.5;
+
+/**
+ * Extra moment kinds owned by other systems (e.g. rivalry.ts "derby"). A handler supplies the copy
+ * and its own consequences; the generic make/miss bookkeeping (counters, fame, rating) still runs.
+ * Registered at import time so this file never imports those systems (no cycles).
+ */
+export interface ClutchKindHandler {
+  intro: (ctx: Ctx) => string;
+  result: (ctx: Ctx, made: boolean) => string;
+  apply: (s: GameState, v: Record<string, string | number>, made: boolean) => void;
+}
+const KIND_HANDLERS: Record<string, ClutchKindHandler> = {};
+export function registerClutchKind(kind: ClutchKind, h: ClutchKindHandler) {
+  KIND_HANDLERS[kind] = h;
+}
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
 /** Deterministic stream for one minigame (keeper dive, defense call, rim bounces). */
@@ -339,7 +354,7 @@ type Vars = Record<string, string | number>;
 const pts = (n: number) => `${n} ${n === 1 ? "point" : "points"}`;
 
 /** Is the player still at the club the moment was about? */
-function stillMine(s: GameState, v: Vars): Career | null {
+export function stillMine(s: GameState, v: Vars): Career | null {
   const c = s.player.career;
   return c && c.track === "athlete" && c.company === String(v.team) ? c : null;
 }
@@ -473,6 +488,7 @@ export function applyClutch(s: GameState, v: Vars, made: boolean) {
     default:
       break;
   }
+  KIND_HANDLERS[String(v.kind)]?.apply(s, v, made);
 }
 
 // ---------------------------------------------------------------------------
@@ -481,6 +497,7 @@ export function applyClutch(s: GameState, v: Vars, made: boolean) {
 function introText(ctx: Ctx): string {
   const v = ctx.vars;
   const kind = String(v.kind);
+  if (KIND_HANDLERS[kind]) return KIND_HANDLERS[kind].intro(ctx);
   const stake = String(v.stake);
   const sport = String(v.sport);
   const gap = Number(v.gap) || 0;
@@ -504,6 +521,7 @@ function introText(ctx: Ctx): string {
 /** Narrates the result. Computed before the effects run, so it uses consequence() to see the future. */
 function resultText(ctx: Ctx, made: boolean): string {
   const v = ctx.vars;
+  if (KIND_HANDLERS[String(v.kind)]) return KIND_HANDLERS[String(v.kind)].result(ctx, made);
   const sport = String(v.sport);
   const stake = String(v.stake);
   const fx = consequence(ctx.s, v, made);

@@ -19,6 +19,7 @@ import {
   type League,
 } from "./leagues";
 import { clutchHook } from "./clutch";
+import { derbyHook } from "./rivalry";
 
 /** How much one player moves their team's level. */
 const IMPACT: Record<League["sport"], number> = { soccer: 0.25, football: 0.2, basketball: 0.45 };
@@ -102,6 +103,7 @@ export function leagueSeason(s: GameState, c: Career, rating: number, injured: b
     } else log(s, "We missed the playoffs. Long summer.");
   }
   clutchHook(s, c, league, table, pos, strength, champion, injured);
+  derbyHook(s, c, league, table, pos, strength, champion, injured, rating);
   return champion;
 }
 
