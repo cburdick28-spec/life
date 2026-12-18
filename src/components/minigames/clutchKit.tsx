@@ -41,6 +41,7 @@ export function useKeys(on: boolean, fn: (key: string) => void) {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) return;
       const k = e.key === " " ? "Space" : e.key;
+      if ((k === "Enter" || k === "Space") && (e.target as HTMLElement | null)?.tagName === "BUTTON") return;
       if (["Space", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "1", "2", "3", "4"].includes(k)) {
         e.preventDefault();
         cb.current(k);

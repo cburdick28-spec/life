@@ -386,10 +386,10 @@ export function consequence(s: GameState, v: Vars, made: boolean): "title" | "cu
   const stake = String(v.stake);
   if (stake === "glory") return "none";
   const c = stillMine(s, v);
+  if (!c) return "none"; // retired, cut or transferred since the moment was queued
   if (kind === "title") return made ? "title" : "none";
   if (kind === "cup") return made ? "cup" : "none";
   if (kind === "playoff") return made ? (Number(v.deep) ? "deepRun" : "playoffWin") : "none";
-  if (!c) return "none";
   if (kind === "promotion") return made && c.meta.league === v.league ? "promote" : "none";
   if (kind === "relegation" && stake === "flip") return made && c.meta.league === v.toLeague ? "survive" : "none";
   if (kind === "relegation" && stake === "hold") return !made && c.meta.league === v.league ? "relegate" : "none";
@@ -397,6 +397,14 @@ export function consequence(s: GameState, v: Vars, made: boolean): "title" | "cu
 }
 
 /** Apply a clutch result: personal stats + the season rewrite. Mutates s. */
+/** A clutch-won title counts for club life (judged earlier in the season): defending champs, legacy streak, off the bench. */
+function creditClubTitle(s: GameState, c: Career | null) {
+  if (!c) return;
+  c.meta.defending = 1;
+  c.meta.benched = 0;
+  count(s, "legacyStreak");
+}
+
 export function applyClutch(s: GameState, v: Vars, made: boolean) {
   const p = s.player;
   const c = p.career && p.career.track === "athlete" ? p.career : null;
@@ -428,6 +436,7 @@ export function applyClutch(s: GameState, v: Vars, made: boolean) {
       if (c) c.meta.titles = (Number(c.meta.titles) || 0) + 1;
       p.fame.fame = clamp(p.fame.fame + (tier === 1 ? int(s, 6, 12) : int(s, 2, 5)));
       addStat(s, "happiness", int(s, 4, 8));
+      if (fx === "title") creditClubTitle(s, c);
       if (fx === "title" && c && stillMine(s, v)) {
         // climb to the top of the stored table
         for (let k = 0; k < 3 && Number(c.meta.pos) > 1; k++) retable(c, v, "up");
@@ -436,6 +445,7 @@ export function applyClutch(s: GameState, v: Vars, made: boolean) {
     case "cup":
       count(s, "continentalCups");
       if (c) c.meta.titles = (Number(c.meta.titles) || 0) + 1;
+      creditClubTitle(s, c);
       p.fame.fame = clamp(p.fame.fame + int(s, 6, 12));
       break;
     case "survive":

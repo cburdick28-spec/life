@@ -965,6 +965,7 @@ export function retireAthlete(s: GameState, line?: string) {
   const c = p.career;
   if (!c || c.track !== "athlete") return;
   p.flags.retiredAthlete = true;
+  s.queue = s.queue.filter((e) => e.eventId !== "clutch-moment");
   const seasons = Number(c.meta.seasons) || 0;
   const titles = Number(c.meta.titles) || 0;
   onAthleteRetire(s, c);

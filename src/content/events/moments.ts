@@ -202,7 +202,7 @@ export const MOMENT_EVENTS: EventDef[] = [
     npc: "classmate",
     text: "My lab partner {npc} has contributed exactly one thing to our project: a drawing of a beaker with a face. The report is due Friday.",
     choices: [
-      { label: "Do the whole thing myself", emoji: "📝", outcomes: [{ text: "I did everything. {npc} presented it like a TED talk. We both got an A. I am a martyr with good grades.", effects: [smt(3), stress(5), hap(-1), rel(4)] }] },
+      { label: "Do the whole thing myself", emoji: "📝", outcomes: [{ text: "I did everything. {npc} presented it like a big-stage keynote. We both got an A. I am a martyr with good grades.", effects: [smt(3), stress(5), hap(-1), rel(4)] }] },
       { label: "Tell {npc} to pull their weight", emoji: "🗣️", outcomes: [
         { weight: wHid("charisma"), text: "I gave {npc} a speech about teamwork. {He} actually did the graphs. They were incredible. The beaker face was a hint of hidden talent all along.", effects: [rel(8), smt(2), charm(2)], tone: "good" },
         { weight: 1, text: "{npc} said 'chill' and went back to doodling. I did it all anyway, but now with resentment.", effects: [rel(-6), smt(2), stress(3)], tone: "bad" },

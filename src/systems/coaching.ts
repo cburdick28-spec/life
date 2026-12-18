@@ -185,7 +185,6 @@ export function coachSeason(s: GameState) {
   const sackOdds = bad ? clamp(0.3 + (Number(c.meta.warned) ? 0.3 : 0) + (league.tier === 1 ? 0.1 : 0), 0, 0.85) : 0;
   if (bad && chance(s, sackOdds)) {
     count(s, "coachSackings");
-    p.flags.coachSeasons = Number(c.meta.seasons) || 0;
     p.flags.coachSkill = skill;
     endCareer(s, "fired", `🧳 The ${team} sacked me. The chairman did it by voicemail. A short voicemail.`);
     addStat(s, "happiness", -int(s, 6, 12));
@@ -194,7 +193,7 @@ export function coachSeason(s: GameState) {
   c.meta.warned = bad ? 1 : 0;
   if (bad) log(s, "The board gave me a 'vote of confidence.' Everyone knows what that means.", "bad");
   // offers from bigger clubs
-  if ((good || won) && skill >= 55 && chance(s, 0.3)) {
+  if ((good || won) && skill >= 55 && p.age < 75 && chance(s, 0.3)) {
     const target = offerLeague(league);
     const strongest = [...target.teams].filter((t) => t !== team).sort((a, b) => teamStrength(b, target, year) - teamStrength(a, target, year));
     const offerTeam = strongest[int(s, 0, Math.min(5, strongest.length - 1))];
@@ -218,12 +217,11 @@ export function retireCoach(s: GameState, line?: string) {
   const c = p.career;
   if (!c || c.track !== "coach") return;
   p.flags.exCoach = true;
-  p.flags.coachSeasons = Number(c.meta.seasons) || 0;
   p.flags.coachSkill = Number(c.meta.skill) || 0;
   endCareer(s, "retired");
   p.retired = true;
   addStress(s, -12);
-  log(s, line ?? `🧢 I retired from coaching after ${Number(p.flags.coachSeasons)} seasons and ${Number(c.meta.titles) || 0} titles.`, "major");
+  log(s, line ?? `🧢 I retired from coaching after ${Number(c.meta.seasons) || 0} seasons and ${Number(c.meta.titles) || 0} titles.`, "major");
 }
 
 registerTrack({
