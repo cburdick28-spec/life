@@ -84,7 +84,7 @@ describe("rivalOf", () => {
 });
 
 describe("derby seasons", () => {
-  it("the derby clutch is always queued when eligible (healthy, rival in the division, no flip moment)", () => {
+  it("the derby clutch is always queued when eligible (healthy, rival in the division), alongside any other clutch moment", () => {
     let derbies = 0;
     let flips = 0;
     const ids = ["es-1", "uk-2", "de-3", "it-1", "fr-2", "ngl", "pha", "hdl"];
@@ -101,21 +101,20 @@ describe("derby seasons", () => {
       const table = unpackTable(c.meta.table);
       const rival = derbyOn(team, lg, table);
       const clutches = s.queue.filter((q) => q.eventId === CLUTCH_EVENT);
-      expect(clutches.length).toBeLessThanOrEqual(1);
+      expect(clutches.length).toBeLessThanOrEqual(2);
+      const derby = clutches.filter((q) => q.vars.kind === "derby");
+      expect(derby.length).toBeLessThanOrEqual(1);
       if (!rival) continue;
-      expect(clutches.length).toBe(1);
-      if (clutches[0].vars.kind === "derby") {
+      expect(derby.length).toBe(1);
+      if (clutches.length === 2) flips++;
+      {
         derbies++;
-        expect(clutches[0].vars.opp).toBe(rival);
+        expect(derby[0].vars.opp).toBe(rival);
         // the press popup (if any) comes before the moment
         const press = s.queue.findIndex((q) => q.eventId === PRESS_EVENT);
-        if (press >= 0) expect(press).toBeLessThan(s.queue.findIndex((q) => q.eventId === CLUTCH_EVENT));
+        if (press >= 0) expect(press).toBeLessThan(s.queue.findIndex((q) => q.eventId === CLUTCH_EVENT && q.vars.kind === "derby"));
         // first game already in the book
         expect((Number(c.meta.h2hW) || 0) + (Number(c.meta.h2hD) || 0) + (Number(c.meta.h2hL) || 0)).toBe(1);
-      } else {
-        flips++;
-        expect(clutches[0].vars.stake).toBe("flip");
-        expect((Number(c.meta.h2hW) || 0) + (Number(c.meta.h2hD) || 0) + (Number(c.meta.h2hL) || 0)).toBe(2);
       }
     }
     expect(derbies).toBeGreaterThan(80);

@@ -4,7 +4,7 @@
 // GUARANTEED clutch moment (kind "derby", reusing the clutch-moment popup + minigames), optionally
 // preceded by a press-conference popup. Head-to-head lives in career.meta; lifetime counters in flags.
 //
-// One clutch popup per season: the derby displaces a "hold"/"glory" moment, but a "flip" moment
+// The derby gets its own clutch popup every eligible season, on top of any other clutch moment. (Previously: a "flip" moment
 // (the season itself is on the line) wins and the derby is then auto-simulated.
 import { addStat, clamp, count, log } from "@/engine/core";
 import { result } from "@/engine/effects";
@@ -290,7 +290,7 @@ export function derbyOn(team: string, league: League, table: Standing[]): string
   return rival;
 }
 
-/** Auto-simulate a whole derby season (coaches, injured athletes, or when a flip moment has priority). */
+/** Auto-simulate a whole derby season (coaches, injured athletes,). */
 function autoDerby(s: GameState, c: Career, league: League, rival: string, mine: number, rating: number, titled: boolean, coach: boolean, sidelined: boolean) {
   const opp = teamStrength(rival, league, s.year);
   const games: DerbyGame[] = [];
@@ -316,14 +316,13 @@ export function derbyHook(s: GameState, c: Career, league: League, table: Standi
   }
   clubBook(c);
   const titled = league.sport === "soccer" ? pos === 1 : champion;
-  const flipQueued = s.queue.some((q) => q.eventId === CLUTCH_EVENT && q.vars.stake === "flip");
-  if (injured || flipQueued) {
+  if (injured) {
     autoDerby(s, c, league, rival, strength, rating, titled, false, injured);
     return;
   }
-  // the derby decides the season's one clutch popup: it displaces any hold/glory moment
+  // the derby always gets its own popup, alongside any other clutch moment this season
   const firstAtClub = !(Number(c.meta.h2hW) || Number(c.meta.h2hD) || Number(c.meta.h2hL));
-  s.queue = s.queue.filter((q) => q.eventId !== CLUTCH_EVENT);
+  s.queue = s.queue.filter((q) => !(q.eventId === CLUTCH_EVENT && q.vars.kind === "derby"));
   const opp = teamStrength(rival, league, s.year);
   const g1 = simGame(s, league.sport, strength, opp, true);
   const goals = league.sport === "soccer" ? myGoals(s, g1.us, rating) : 0;
