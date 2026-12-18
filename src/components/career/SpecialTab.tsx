@@ -5,11 +5,13 @@ import { Btn, Pill, Row, Section, cx, type PanelProps } from "@/components/ui";
 import { actionState, runAction } from "@/engine/actions";
 import { fmtMoney } from "@/engine/core";
 import { BRANCHES, SPECIAL_LINKS, TRACKS, type TrackDef } from "@/systems/career";
-import { sportById } from "@/systems/education";
+import { inK12, sportById } from "@/systems/education";
 import { PRO_SPORTS, draftOdds, skillOf } from "@/systems/fame";
 import { BUDGET_LABELS, OFFICES, PARTIES, campaignCost, electionOdds, officeTitle, runReason } from "@/systems/politics";
 import type { GameState } from "@/engine/types";
 import { Actions, Card, Chips, Hint, Odds } from "./kit";
+import AcademyCard from "./AcademyCard";
+import { CoachPicker } from "./SportsLifeCard";
 
 const text = (v: string | ((s: GameState) => string) | undefined, s: GameState) => (typeof v === "function" ? v(s) : (v ?? ""));
 
@@ -27,6 +29,7 @@ export default function SpecialTab(props: PanelProps) {
   return (
     <>
       <Hint>Every special career is free. They unlock through age, stats, skills and degrees only. Tap one for details and odds.</Hint>
+      {!inK12(p) ? <AcademyCard {...props} /> : null}
       <div className="mb-3 grid grid-cols-2 gap-2">
         {entries.map((e) => {
           const id = e.kind === "track" ? e.t.id : e.id;
@@ -124,6 +127,8 @@ function Detail(props: PanelProps & { entry: Entry }) {
         <div className="text-sm text-emerald-300">This is my career now. Head to the My Job tab.</div>
       ) : t.id === "athlete" ? (
         <AthletePicker {...props} reason={reason} />
+      ) : t.id === "coach" ? (
+        <CoachPicker {...props} reason={reason} />
       ) : t.id === "military" ? (
         <MilitaryPicker {...props} reason={reason} />
       ) : t.id === "musician" ? (
