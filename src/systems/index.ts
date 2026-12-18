@@ -21,3 +21,4 @@ import "./hobbies";
 import "./goals";
 import "./leagues";
 import "./proLeague";
+import "./clutch";

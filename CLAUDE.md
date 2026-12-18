@@ -221,6 +221,11 @@ Any new JSON file must be imported in `content/cards.ts`.
   - Hoops: Premier Hoops Association (30 teams) plus the Hoops Development League (24), with call-ups between them.
   - Pro athletes in these sports get a league and club at the draft (division by rating). Each season simulates the real table (`meta.table`, `meta.pos`); titles and playoffs replace the generic title roll, and transfer offers or call-ups arrive as popups.
   - Fans can browse every table and go to games (Do → Sports Leagues).
+- **Clutch Moments** (`systems/clutch.ts` logic, `components/minigames/{ClutchMoment,PenaltyKick,FourthDown,FreeThrows,clutchKit}.tsx`):
+  - `clutchHook()` (one call at the end of `proLeague.leagueSeason`) may queue the manual `clutch-moment` popup: soccer title race (within 3 pts), promotion push (first team outside), relegation scrap (just below = flip, just above = hold), Continental Cup final; gridiron/hoops playoff game or championship game. Max one per season; not while injured.
+  - Stakes: `flip` (a make rewrites the season: title, survival, promotion, cup, playoff run), `hold` (a miss relegates), `glory` (already won; a make is bonus fame).
+  - EventModal hands this event to `ClutchMoment`: play the minigame (penalty kick / fourth & goal / two free throws) or "let the moment pass" (choice 1, auto odds `autoOdds()` by rating vs. opponent). Minigames send only inputs; `playClutch(s, input)` re-judges them with the same pure seeded functions and resolves choice 0.
+  - Counters: `clutchMade clutchMissed clutchPlayed clutchFinals clutchFinalMisses clutchEscapes clutchStreak`. Achievements: Ice in the Veins, Hero of the Final, The Great Escape, Choke Artist.
 
 ## File ownership (parallel builders)
 Each builder owns its files. Don't edit someone else's files. If you need a change in a shared file (types.ts, core.ts, effects.ts, registry.ts, events.ts, ageUp.ts, ui.tsx), **add a new helper in your own file instead**, or note the request in your final report.
@@ -233,6 +238,7 @@ Each builder owns its files. Don't edit someone else's files. If you need a chan
 | Crime | `src/systems/{crime,prison,mafia}.ts`, `content/events/{crime,prison}.ts`, `components/crime/*`, `components/minigames/{Burglary,PrisonEscape}*` |
 | Money/Assets | `src/systems/{money,market,landlord,heirlooms,business}.ts`, `content/events/money.ts`, `components/panels/AssetsPanel.tsx`, `components/assets/*` |
 | Relationships | `src/systems/{relationships,pets}.ts`, `content/events/{love,kids}.ts`, `components/panels/RelationshipsPanel.tsx`, `components/relationships/*` |
+| Clutch | `src/systems/clutch.ts`, `components/minigames/{ClutchMoment,PenaltyKick,FourthDown,FreeThrows,clutchKit}.tsx`, `tests/clutch.test.ts` (hooks: 1 line in `proLeague.ts`, a few lines in `shell/EventModal.tsx`) |
 | Activities | `src/systems/{activities,cult}.ts`, `content/events/activities.ts`, `components/activities/*`, `components/minigames/{Blackjack,Slots,...}*` |
 
 Builders: when testing, use only `npx tsc --noEmit`, `npx eslint <your files>` and `npx vitest run`. You may add your own `tests/<domain>.test.ts`. Don't run `next build` or `next dev`; the integrator does that, and the machine has 2 CPU cores.
