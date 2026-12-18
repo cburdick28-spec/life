@@ -117,7 +117,7 @@ export function Modal({ children, onClose, wide }: { children: ReactNode; onClos
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div className={cx("pop-in relative w-full overflow-hidden rounded-3xl border border-white/10 bg-[var(--panel)] shadow-2xl", wide ? "max-w-lg" : "max-w-sm")}>{children}</div>
+      <div className={cx("pop-in relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-[var(--panel)] shadow-2xl", wide ? "max-w-lg" : "max-w-sm")}>{children}</div>
     </div>
   );
 }

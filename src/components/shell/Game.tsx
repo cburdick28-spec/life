@@ -26,6 +26,7 @@ import NoticeModal from "./NoticeModal";
 import ProfilePane from "./ProfilePane";
 import Rewind from "./Rewind";
 import Settings from "./Settings";
+import Timeline from "./Timeline";
 import TopBar from "./TopBar";
 
 const recorded = new Set<string>();
@@ -105,6 +106,7 @@ export default function Game() {
       {overlay === "rewind" && <Rewind s={state} snaps={g.snaps} onClose={close} onRewind={g.rewindTo} />}
       {overlay === "legacy" && <Legacy s={state} onClose={close} />}
       {overlay === "achievements" && <Achievements s={state} onClose={close} />}
+      {overlay === "timeline" && <Timeline s={state} onClose={close} />}
       {overlay === "goals" && <Goals s={state} onClose={close} act={g.act} />}
       {overlay === "challenges" && <Challenges s={state} onClose={close} onStart={g.startChallenge} />}
       {overlay === "settings" && <Settings {...panelProps} onImport={(s) => g.replace(s, true)} onReset={g.reset} />}
@@ -119,6 +121,7 @@ export default function Game() {
           onNewLife={g.newLife}
           onTryAgain={g.tryAgain}
           onRewind={() => g.setOverlay("rewind")}
+          onStory={() => g.setOverlay("timeline")}
         />
       )}
     </>

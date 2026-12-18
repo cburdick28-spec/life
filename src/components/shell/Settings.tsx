@@ -13,6 +13,13 @@ export default function Settings({ s, act, close, onImport, onReset }: PanelProp
     <Sheet title="Settings" emoji="⚙️" onClose={close}>
       <Section title="Gameplay">
         <Row emoji="🎲" title="Auto-resolve popups" subtitle="Fate picks every choice for you (speed run mode)" right={s.settings.autoResolve ? "ON" : "OFF"} onClick={() => toggle("autoResolve")} />
+        <Row
+          emoji="🎂"
+          title="Year in review"
+          subtitle="Stat changes banner after each birthday"
+          right={s.settings.yearRecap !== false ? "ON" : "OFF"}
+          onClick={() => act((d) => void (d.settings.yearRecap = d.settings.yearRecap === false))}
+        />
         <Row emoji="🌶️" title="Spicy events" subtitle="Partying, vices, crude humor (PG-13)" right={s.settings.matureEvents ? "ON" : "OFF"} onClick={() => toggle("matureEvents")} />
       </Section>
       <Section title="Save">

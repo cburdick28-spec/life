@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { fmtMoney } from "@/engine/core";
 import type { GameState, LogEntry, LogYear, StatKey } from "@/engine/types";
 import { cx } from "@/components/ui";
+import YearRecap from "./YearRecap";
 
 const EMO: Record<StatKey, string> = { happiness: "😊", health: "❤️", smarts: "🧠", looks: "✨" };
 const OPEN_RECENT = 3;
@@ -78,7 +79,8 @@ export default function Journal({ s }: { s: GameState }) {
   };
 
   return (
-    <main className="relative flex-1 overflow-y-auto px-3 py-3" aria-live="polite">
+    <main className="relative min-h-0 flex-1 overflow-y-auto px-3 py-3" aria-live="polite">
+      <YearRecap />
       {s.log.length > 8 ? (
         <div className="mb-2 flex justify-end">
           <select

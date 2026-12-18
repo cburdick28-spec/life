@@ -24,7 +24,8 @@ export default function Menu({ s, onClose, onOpen, act }: { s: GameState; onClos
         />
       </Section>
       <Section title="Your story">
-        <Row emoji="🎯" title="Life Goals" subtitle={`${s.player.goals?.active.length ?? 0} active · ${s.player.goals?.done.length ?? 0} achieved`} onClick={() => onOpen("goals")} />
+        <Row emoji="📖" title="Life Story" subtitle="Scrapbook timeline of this life" onClick={() => onOpen("timeline")} />
+        <Row emoji="🏁" title="Life Goals" subtitle={`${s.player.goals?.active.length ?? 0} active · ${s.player.goals?.done.length ?? 0} achieved`} onClick={() => onOpen("goals")} />
         <Row emoji="🌳" title="Family Legacy" subtitle={`Generation ${s.legacy.generation} of the ${s.legacy.familyName} family`} onClick={() => onOpen("legacy")} />
         <Row emoji="🏆" title="Achievements" subtitle={`${s.achievements.length} unlocked`} onClick={() => onOpen("achievements")} />
         <Row emoji="🎯" title="Challenges" subtitle={s.challenge ? "Challenge in progress" : "Weekly seeded challenge + free archive"} onClick={() => onOpen("challenges")} />

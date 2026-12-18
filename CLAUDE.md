@@ -55,9 +55,10 @@ src/content/           data packs that register events/achievements/challenges (
   cards/*.json         JSON event cards (see "JSON cards" below), loaded by content/cards.ts
   achievements.ts      achievements; challenges.ts = weekly seeded challenges
 src/lib/store.ts       Zustand store: state, snapshots, overlay, act/ageUp/choose/tryAgain/rewind/continueAs/startChallenge
+src/lib/timeline.ts    pure helpers: buildTimeline/filterTimeline/lifeChapters (Life Story) + statSnap/makeRecap (Year in review)
 src/lib/save.ts        localStorage save, Rewind snapshots, hall of past lives, challenge archive, export/import codes
 src/components/        React UI. ui.tsx = shared kit (Sheet, Row, Btn, Bar, Ring, Pill, Money, Tabs, ActionList, Avatar, PanelProps, SheetMode, useIsDesktop)
-  shell/*              game shell: Game (layouts), TopBar, Journal, BottomNav, ProfilePane, ActionsPane, EventModal, NoticeModal, DeathScreen, NewLife, CreatorMode, Rewind, Legacy, Achievements, Challenges, Settings, Menu
+  shell/*              game shell: Game (layouts), TopBar, Journal, YearRecap, BottomNav, ProfilePane, ActionsPane, EventModal, NoticeModal, DeathScreen, NewLife, CreatorMode, Rewind, Legacy, Timeline, Achievements, Challenges, Settings, Menu
   panels/*             top-level tabs: CareerPanel, AssetsPanel, RelationshipsPanel, ActivitiesPanel
   career/ assets/ relationships/ activities/ crime/ minigames/   domain UI
 src/app/               Next.js app (page renders the client-only game shell), icon.svg, manifest.ts
@@ -173,7 +174,9 @@ Any new JSON file must be imported in `content/cards.ts`.
   - Center: journal + big +1 year button.
   - Right: actions (the same panels rendered inline via `SheetMode` = "inline").
 - Keys: Space/Enter = +1 year, 1–4 = pick a choice.
-- Death screen: badge, epitaph, recap card PNG, continue as heir, **Try Again** (same birth seed), Rewind, New Life.
+- Death screen: badge, epitaph, **View your life story**, recap card PNG, continue as heir, **Try Again** (same birth seed), Rewind, New Life.
+- **Life Story** (`overlay: "timeline"`, Menu / profile pane / death screen): scrapbook timeline by age built from the journal (every `major` entry + up to 3 notable good/bad lines a year), plus houses (`yearBought`), prison sentences and death. Filters All/Love/Work/Money/Drama (keyword classification in `lib/timeline.ts`), "Milestones only", and chapter cards (Childhood, Teens, 20s…) that jump to that stretch. Write `major` tone for real milestones so they land in the scrapbook; start a line with an emoji to give it an icon.
+- **Year in review**: after each +1 year the store diffs `statSnap` (stats, stress, bank, net worth) against the start of the year (`yearStart`, UI-only, not saved) and shows a slim sticky banner at the top of the journal. It never blocks, fades after 8s (paused while popups are open or on hover) and can be turned off in Settings (`settings.yearRecap`, undefined = on).
 
 ## Core mechanics (tuned from community-tested BitLife behavior)
 - **Karma bends fate.** Event outcomes tagged `tone: "good"` or `"bad"` get their weights tilted by `karmaTilt()` in events.ts (good ×0.7–1.35). Use `karmaTilt(s, "good")` in your own luck rolls: lottery, heirlooms, accidents, crime.

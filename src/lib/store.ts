@@ -7,16 +7,22 @@ import { autoResolve, currentEvent, resolveChoice, visibleChoices } from "@/engi
 import { int } from "@/engine/rng";
 import type { GameState } from "@/engine/types";
 import { challengeById, seedForChallenge } from "@/content/challenges";
+import { makeRecap, statSnap, type StatSnap, type YearRecap } from "./timeline";
 import { clearGame, loadGame, loadSnaps, makeSnapshot, markChallengeComplete, restoreSnapshot, saveGame, saveSnaps, type Snapshot } from "./save";
 
 export type Tab = "life" | "career" | "people" | "assets" | "activities";
-export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | "challenges" | "goals" | null;
+export type Overlay = Exclude<Tab, "life"> | "menu" | "creator" | "rewind" | "legacy" | "settings" | "achievements" | "challenges" | "goals" | "timeline" | null;
 
 interface Store {
   loaded: boolean;
   state: GameState | null;
   snaps: Snapshot[];
   overlay: Overlay;
+  /** birthday "Year in review" for the year just lived (UI-only, not saved) */
+  recap: YearRecap | null;
+  /** stats at the start of the current year, to diff against at the next birthday */
+  yearStart: StatSnap | null;
+  dismissRecap: () => void;
   init: () => void;
   act: (fn: (s: GameState) => void) => void;
   ageUp: () => void;
@@ -40,12 +46,16 @@ export const useGame = create<Store>((set, get) => ({
   state: null,
   snaps: [],
   overlay: null,
+  recap: null,
+  yearStart: null,
 
   init: () => {
     if (get().loaded) return;
     const s = loadGame();
-    set({ state: s, snaps: s ? loadSnaps() : [], loaded: true });
+    set({ state: s, snaps: s ? loadSnaps() : [], loaded: true, yearStart: s ? statSnap(s) : null });
   },
+
+  dismissRecap: () => set({ recap: null }),
 
   act: (fn) => {
     const s = get().state;
@@ -57,13 +67,15 @@ export const useGame = create<Store>((set, get) => ({
     const s = get().state;
     if (!s || s.dead || s.queue.length) return;
     const snaps = [...get().snaps.filter((x) => x.start || x.age < s.player.age), makeSnapshot(s)];
-    set({
-      snaps,
-      state: step(s, (d) => {
-        d.notices = [];
-        engineAgeUp(d);
-      }),
+    const next = step(s, (d) => {
+      d.notices = [];
+      engineAgeUp(d);
     });
+    const start = get().yearStart;
+    const prev = start && start.age === s.player.age ? start : statSnap(s);
+    const cur = statSnap(next);
+    const show = next.settings.yearRecap !== false && next.player.alive && next.player.age > s.player.age;
+    set({ snaps, state: next, yearStart: cur, recap: show ? makeRecap(prev, cur) : null });
   },
 
   choose: (index) =>
@@ -96,7 +108,7 @@ export const useGame = create<Store>((set, get) => ({
       s.godMode = true;
     }
     if (s.origin) s.origin.opts.sealed = sealed;
-    set({ state: s, snaps: [], overlay: null });
+    set({ state: s, snaps: [], overlay: null, recap: null, yearStart: statSnap(s) });
     saveGame(s);
   },
 
@@ -105,7 +117,7 @@ export const useGame = create<Store>((set, get) => ({
     const s = createLife({ seed: seedForChallenge(id, week) });
     s.challenge = { id, done: [], week };
     if (s.origin) s.origin.opts.challenge = { id, week };
-    set({ state: s, snaps: [], overlay: null });
+    set({ state: s, snaps: [], overlay: null, recap: null, yearStart: statSnap(s) });
     saveGame(s);
   },
 
@@ -133,7 +145,7 @@ export const useGame = create<Store>((set, get) => ({
     if (!first) return;
     const next = restoreSnapshot(s, first);
     next.dead = null;
-    set({ state: next, snaps: [], overlay: null });
+    set({ state: next, snaps: [], overlay: null, recap: null, yearStart: statSnap(next) });
   },
 
   continueAs: (heirId) => {
@@ -141,7 +153,7 @@ export const useGame = create<Store>((set, get) => ({
     if (!s) return;
     // run through step() so achievements/finalize apply to the new heir too
     const next = step(continueAsHeir(s, heirId), () => {});
-    set({ state: next, snaps: [{ ...makeSnapshot(next), start: true }], overlay: null });
+    set({ state: next, snaps: [{ ...makeSnapshot(next), start: true }], overlay: null, recap: null, yearStart: statSnap(next) });
   },
 
   rewindTo: (snap) => {
@@ -152,16 +164,16 @@ export const useGame = create<Store>((set, get) => ({
     next.dead = null;
     // fresh luck: otherwise the replay would roll identical dice
     next.rng = Math.floor(Math.random() * 2 ** 31);
-    set({ state: next, snaps: get().snaps.filter((x) => x.start || x.age < snap.age), overlay: null });
+    set({ state: next, snaps: get().snaps.filter((x) => x.start || x.age < snap.age), overlay: null, recap: null, yearStart: statSnap(next) });
   },
 
-  replace: (s, resetSnaps = false) => set((st) => ({ state: s, snaps: resetSnaps ? [] : st.snaps, overlay: null })),
+  replace: (s, resetSnaps = false) => set((st) => ({ state: s, snaps: resetSnaps ? [] : st.snaps, overlay: null, recap: null, yearStart: statSnap(s) })),
 
-  newLife: () => set({ state: null, snaps: [], overlay: null }),
+  newLife: () => set({ state: null, snaps: [], overlay: null, recap: null, yearStart: null }),
 
   reset: () => {
     clearGame();
-    set({ state: null, snaps: [], overlay: null });
+    set({ state: null, snaps: [], overlay: null, recap: null, yearStart: null });
   },
 
   setOverlay: (o) => set({ overlay: o }),

@@ -339,6 +339,8 @@ export interface Settings {
   darkMode: boolean;
   sound: boolean;
   matureEvents: boolean;
+  /** birthday "Year in review" banner in the journal (undefined = on) */
+  yearRecap?: boolean;
 }
 
 export interface GameState {

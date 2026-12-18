@@ -30,6 +30,7 @@ export default function Goals({ s, onClose, act }: { s: GameState; onClose: () =
         </Section>
       ) : null}
       <Section title="Choose a goal">
+        {!available.length ? <Empty>Every goal is either active or done. Overachiever.</Empty> : null}
         {available.map((d) => (
           <Row
             key={d.id}

@@ -99,7 +99,7 @@ export default function CreatorMode({ s, act, close }: PanelProps) {
         <>
           <Section title="Identity">
             <div className="flex gap-2 p-3">
-              <input value={first} onChange={(e) => setFirst(e.target.value)} maxLength={20} className="flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2" />
+              <input value={first} onChange={(e) => setFirst(e.target.value)} maxLength={20} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2" />
               <Btn small onClick={() => first.trim() && act((d) => { d.player.first = first.trim(); seal(d); log(d, `I legally changed my name to ${d.player.first}.`); })}>
                 Rename
               </Btn>

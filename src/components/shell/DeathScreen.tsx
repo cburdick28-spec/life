@@ -60,6 +60,7 @@ export default function DeathScreen({
   onNewLife,
   onTryAgain,
   onRewind,
+  onStory,
 }: {
   s: GameState;
   canRewind: boolean;
@@ -68,6 +69,7 @@ export default function DeathScreen({
   onNewLife: () => void;
   onTryAgain: () => void;
   onRewind: () => void;
+  onStory: () => void;
 }) {
   const d = s.dead!;
   const p = s.player;
@@ -151,6 +153,9 @@ export default function DeathScreen({
         </Section>
 
         <div className="grid gap-2">
+          <Btn full variant="secondary" onClick={onStory}>
+            📖 View your life story
+          </Btn>
           <Btn full onClick={share}>
             📸 Save life recap card
           </Btn>

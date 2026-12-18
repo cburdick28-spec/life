@@ -54,6 +54,7 @@ export default function ProfilePane({ s, onOpen }: { s: GameState; onOpen: (o: O
       <Section title="Powers & story">
         <Row emoji="✨" title="Creator Mode" onClick={() => onOpen("creator")} />
         <Row emoji="⏪" title="Rewind" onClick={() => onOpen("rewind")} />
+        <Row emoji="📖" title="Life Story" onClick={() => onOpen("timeline")} />
         <Row emoji="🌳" title="Family Legacy" onClick={() => onOpen("legacy")} />
         <Row emoji="🏆" title="Achievements" right={`${s.achievements.length}`} onClick={() => onOpen("achievements")} />
         <Row emoji="🏁" title="Life Goals" right={`${s.player.goals?.done.length ?? 0}✓`} onClick={() => onOpen("goals")} />
