@@ -21,3 +21,7 @@ import "./hobbies";
 import "./goals";
 import "./leagues";
 import "./proLeague";
+import "./clubLife";
+import "./academy";
+import "./nationalTeam";
+import "./coaching";

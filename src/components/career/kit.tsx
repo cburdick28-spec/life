@@ -20,6 +20,9 @@ export const CONFIRM = new Set([
   "pol-resign",
   "ath-retire",
   "pol-bribe",
+  "acad-quit",
+  "coach-retire",
+  "pundit-quit",
 ]);
 
 /** Horizontally scrollable pill tabs. */

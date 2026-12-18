@@ -12,6 +12,7 @@ import { endCareer, freeForTrack, payNet, randomCity, registerTrack, starPay, st
 import { addStress, an, inK12, isStudent, scaled, sportById } from "./education";
 import { DYNASTY_DRAFT_ODDS, DYNASTY_TEAM, draftLeague, leagueById, leagueSportOf, ordinal, pickTeam } from "./leagues";
 import { leagueSeason, offseasonOffers } from "./proLeague";
+import { clubAftermath, clubInfo, onAthleteRetire } from "./clubLife";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -943,7 +944,7 @@ export function athleteReason(s: GameState): string | false {
   if (sportYears(p) < 2 && p.hidden.athleticism < 85) return "2+ years on a school team (or athleticism 85+)";
   return false;
 }
-function contractValue(s: GameState, sport: ProSport, rating: number): number {
+export function contractValue(s: GameState, sport: ProSport, rating: number): number {
   const fame = s.player.fame.fame;
   return Math.round(sport.factor * (450_000 + 30_000_000 * Math.pow(rating / 100, 5) + 10_000_000 * Math.pow(fame / 100, 3.5)) / 1000) * 1000;
 }
@@ -966,6 +967,7 @@ export function retireAthlete(s: GameState, line?: string) {
   p.flags.retiredAthlete = true;
   const seasons = Number(c.meta.seasons) || 0;
   const titles = Number(c.meta.titles) || 0;
+  onAthleteRetire(s, c);
   endCareer(s, "retired");
   p.retired = true;
   addStress(s, -15);
@@ -999,6 +1001,7 @@ registerTrack({
     const seasons = (Number(c.meta.seasons) || 0) + 1;
     c.meta.seasons = seasons;
     const inLeague = !!leagueById(c.meta.league);
+    let won = false;
     if (injured > 0) {
       c.meta.injured = injured - 1;
       rating = clamp(rating - int(s, 2, 6));
@@ -1010,7 +1013,10 @@ registerTrack({
       c.meta.best = Math.max(Number(c.meta.best) || 0, val);
       log(s, `${sport.emoji} Season ${seasons}${sport.team ? ` with the ${c.company}` : ` on the ${sport.league}`}: ${line}.`, rating >= 80 ? "good" : "neutral");
       if (inLeague) {
-        if (leagueSeason(s, c, rating, false, addFame)) c.meta.titles = (Number(c.meta.titles) || 0) + 1;
+        if (leagueSeason(s, c, rating, false, addFame)) {
+          won = true;
+          c.meta.titles = (Number(c.meta.titles) || 0) + 1;
+        }
       } else if (rating >= 80 && chance(s, sport.team ? 0.15 : 0.12)) {
         c.meta.titles = (Number(c.meta.titles) || 0) + 1;
         addFame(s, int(s, 5, 10));
@@ -1028,6 +1034,7 @@ registerTrack({
         }
       }
     }
+    if (inLeague) rating = clubAftermath(s, c, rating, won);
     c.meta.rating = rating;
     c.performance = rating;
     addFame(s, rating >= 85 ? int(s, 3, 7) : rating >= 70 ? int(s, 1, 4) : int(s, -1, 1));
@@ -1070,6 +1077,7 @@ registerTrack({
       lg ? `${lg.flag} ${lg.name} · ${s.player.career?.company}${Number(m.pos) ? ` · last season: ${ordinal(Number(m.pos))}` : ""}` : `${sp?.league ?? "Pro league"}${sp?.team ? ` · ${s.player.career?.company}` : ""}`,
       `Contract: ${Number(m.contractYears) || 0} yr left · Seasons: ${Number(m.seasons) || 0} · Titles: ${Number(m.titles) || 0}`,
       Number(m.injured) > 0 ? "🩹 Injured" : "Healthy",
+      ...clubInfo(s),
     ];
   },
   order: 0,

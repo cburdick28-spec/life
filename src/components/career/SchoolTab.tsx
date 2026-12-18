@@ -35,6 +35,7 @@ import {
 } from "@/systems/education";
 import type { Person } from "@/engine/types";
 import { ActionRow, Actions, Card, Chips, Hint, Odds, PeopleActions, StatTile } from "./kit";
+import AcademyCard from "./AcademyCard";
 
 export default function SchoolTab(props: PanelProps) {
   const { s } = props;
@@ -85,6 +86,7 @@ function K12(props: PanelProps) {
       </Card>
       <Actions {...props} group="school" title="School life" />
       {canClubs ? <Extracurriculars {...props} /> : null}
+      <AcademyCard {...props} />
       <PeopleActions {...props} people={teachers} group="school-teacher" title="Teachers" label={(n: Person) => `${n.meta.subject ?? "Class"} teacher · ${Number(n.meta.strict) >= 60 ? "strict" : "chill"}`} />
       <PeopleActions {...props} people={classmates} group="school-classmate" title="Classmates" label={(n: Person) => `Classmate, age ${n.age}`} />
       {p.education.dropout ? null : <Hint>Tip: grades and sports years carry into college admissions, scholarships and the pro draft.</Hint>}
