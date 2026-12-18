@@ -51,7 +51,7 @@ src/systems/*.ts       one file per domain (health, education, career, fame, roy
                        + actions on import; systems/index.ts imports all. Import engine via "@/engine/...".
 src/content/           data packs that register events/achievements/challenges (content/index.ts imports all)
   events/*.ts          TS event packs (childhood, teen, adult, elder, family, random, echoes, school, work, crime,
-                       prison, love, kids, money, activities)
+                       prison, love, kids, money, activities, moments) + story arcs (arcs, arcs2)
   cards/*.json         JSON event cards (see "JSON cards" below), loaded by content/cards.ts
   achievements.ts      achievements; challenges.ts = weekly seeded challenges
 src/lib/store.ts       Zustand store: state, snapshots, overlay, act/ageUp/choose/tryAgain/rewind/continueAs/startChallenge
@@ -209,11 +209,14 @@ Any new JSON file must be imported in `content/cards.ts`.
   - A popup at 16 offers 4 goals, and you can manage them from the Menu (max 3 active).
   - Completing one gives +15 happiness, +3 karma and −15 stress.
   - Checked in `finalize()`.
-- **Story arcs** (`content/events/arcs.ts`):
+- **Story arcs** (`content/events/arcs.ts` + `arcs2.ts`):
   - 8 multi-year storylines: neighbor feud, garage startup, mysterious letters, the band, the creepy house, the lifelong rival, the heist crew, the rescue dog.
+  - `arcs2.ts` adds 4 more: the safe deposit box (`vault`), the food truck (`truck`), the long-lost sibling (`sibling`), the lighthouse (`lighthouse`). `ARC2_ENDINGS` lists each arc's real endings + its walk-away ending (which doesn't count toward `arcsDone` or the `arc2-*` achievements). nameVar there also sets `{keyHeC}`/`{keyHisC}` (capitalized) and `{keyG}`.
   - Each chapter is a `manual` popup. The `next(arc, chapter, [minYears, maxYears])` effect schedules the following chapter and carries `vars` (names) forward; `end(arc, ending)` finishes the arc.
-  - Max 2 arcs active at once. Progress is stored in `p.flags["arc:<id>"]`, endings in `p.flags["arcDone:<id>"]`.
+  - Max 2 arcs active at once **across both packs** (`arcSlotsUsed()` / `MAX_ACTIVE_ARCS` in arcs.ts count every `arc:*` flag). Progress is stored in `p.flags["arc:<id>"]`, endings in `p.flags["arcDone:<id>"]`.
   - Starter events roll character names inside `when` (via `nameVar`).
+- **Moments pack** (`content/events/moments.ts`, ids `mo-*`): ~87 small slice-of-life events for every stage (baby → elder) plus 5 manual echoes (`mo-echo-*`). Luck rolls that change the text are made in `when` (`luckRoll`), because event text renders *before* effects run.
+- **Heirs start between jobs.** `continueAsHeir` no longer carries an NPC job title over as a placeholder career (it couldn't be promoted). Old saves with `jobId: "inherited"` are migrated in career.ts onto the real ladder with that title ("Nurse" → Staff Nurse); unmatched titles keep the legacy behavior.
 - **Sports leagues** (`systems/leagues.ts` data + sim, `systems/proLeague.ts` seasons/offers):
   - All names are original; never use real league or club names.
   - Football (soccer): Spain (Primera/Segunda/Tercera Liga), England (Crown League One–Three), Germany (Erste/Zweite/Dritte Liga), Italy (Serie Uno/Due/Tre) and France (Ligue Première/Seconde/Troisième). 16 clubs per division; top 3 promoted, bottom 3 relegated; the top 4 of each first division play the Continental Cup.

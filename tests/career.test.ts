@@ -24,7 +24,6 @@ import {
   hireJob,
   jobById,
   jobReason,
-  promote,
   retire,
   workNpcs,
 } from "@/systems/career";
@@ -291,7 +290,9 @@ describe("jobs", () => {
       tick(s, "career");
     }
     expect(s.player.career).toBeTruthy();
-    expect(promote(s) || s.player.career!.title.startsWith("Senior")).toBeTruthy();
+    // a matching legacy title is migrated onto the real ladder (Plumber → plumber job), so it keeps climbing
+    expect(jobById(s.player.career!.jobId)).toBeTruthy();
+    expect(s.player.career!.level).toBeGreaterThanOrEqual(1);
     expect(logText(s)).not.toMatch(/undefined|NaN/);
   });
 

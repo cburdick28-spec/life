@@ -13,7 +13,13 @@ export function activeArcs(p: Ctx["p"]): ArcId[] {
   return ARC_IDS.filter((a) => p.flags[`arc:${a}`] !== undefined);
 }
 
-const canStart = (arc: ArcId) => (ctx: Ctx) => activeArcs(ctx.p).length < 2 && ctx.p.flags[`arcDone:${arc}`] === undefined && ctx.p.flags[`arc:${arc}`] === undefined;
+/** Arcs running right now across every arc pack (arcs.ts + arcs2.ts share the max-2 rule). */
+export const MAX_ACTIVE_ARCS = 2;
+export function arcSlotsUsed(p: Ctx["p"]): number {
+  return Object.keys(p.flags).filter((k) => k.startsWith("arc:")).length;
+}
+
+const canStart = (arc: ArcId) => (ctx: Ctx) => arcSlotsUsed(ctx.p) < MAX_ACTIVE_ARCS && ctx.p.flags[`arcDone:${arc}`] === undefined && ctx.p.flags[`arc:${arc}`] === undefined;
 
 /** Put a fresh random name into ctx.vars[key] (called from `when`, so it lands in the popup's vars). */
 function nameVar(ctx: Ctx, key: string, gender?: "male" | "female") {
