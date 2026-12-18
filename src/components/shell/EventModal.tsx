@@ -5,12 +5,17 @@ import { currentEvent, eventText, visibleChoices } from "@/engine/events";
 import { fillText } from "@/engine/core";
 import type { GameState } from "@/engine/types";
 import { Avatar, Modal } from "@/components/ui";
+import ClutchMoment from "@/components/minigames/ClutchMoment";
+import { isClutchEvent } from "@/systems/clutch";
 
 export default function EventModal({ s, onChoose, onFate }: { s: GameState; onChoose: (index: number) => void; onFate: () => void }) {
   const cur = useMemo(() => currentEvent(s), [s]);
   const choices = useMemo(() => (cur ? visibleChoices(cur.def, cur.ctx) : []), [cur]);
 
+  const clutch = isClutchEvent(cur?.def.id);
+
   useEffect(() => {
+    if (clutch) return; // the clutch popup handles its own keys
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (n >= 1 && n <= choices.length) {
@@ -20,7 +25,7 @@ export default function EventModal({ s, onChoose, onFate }: { s: GameState; onCh
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choices, onChoose]);
+  }, [choices, onChoose, clutch]);
 
   if (!cur) {
     // orphaned queue item: let the player clear it
@@ -35,6 +40,8 @@ export default function EventModal({ s, onChoose, onFate }: { s: GameState; onCh
       </Modal>
     );
   }
+
+  if (clutch) return <ClutchMoment key={cur.pending.uid} s={s} onPass={() => onChoose(1)} />;
 
   const { def, ctx } = cur;
   const npc = ctx.npc;

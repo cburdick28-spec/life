@@ -25,3 +25,4 @@ import "./clubLife";
 import "./academy";
 import "./nationalTeam";
 import "./coaching";
+import "./clutch";
