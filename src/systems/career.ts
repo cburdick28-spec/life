@@ -747,7 +747,30 @@ function careerYear(s: GameState) {
     // unknown track (old save / removed content): treat as a plain job
     delete c.track;
   }
+  if (c.jobId === "inherited") migratePlaceholderJob(s);
   standardYear(s);
+}
+
+/**
+ * Old saves: heirs used to inherit a placeholder job (jobId "inherited") with no real ladder, so it topped out
+ * after one "Senior" bump. Move it onto the real job whose ladder has that title ("Nurse" → "Staff Nurse").
+ * Titles with no matching ladder keep the legacy placeholder behavior.
+ */
+function migratePlaceholderJob(s: GameState) {
+  const c = s.player.career!;
+  const want = c.title.replace(/^Senior /, "").toLowerCase();
+  const find = (match: (t: string) => boolean) => {
+    for (const def of JOBS) {
+      const level = def.ladder.findIndex((r) => match(r.title.toLowerCase()));
+      if (level >= 0) return { def, level };
+    }
+    return null;
+  };
+  const hit = find((t) => t === want) ?? find((t) => t.endsWith(` ${want}`));
+  if (!hit) return;
+  c.jobId = hit.def.id;
+  c.level = hit.level;
+  c.title = hit.def.ladder[hit.level].title;
 }
 
 registerYearly({ id: "career", order: 30, run: careerYear });

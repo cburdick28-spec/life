@@ -220,21 +220,9 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
       studentLoans: 0,
       clubs: [],
     },
-    career:
-      heir.jobTitle && heir.age >= 16
-        ? {
-            jobId: "inherited",
-            title: heir.jobTitle,
-            company: "Local Company",
-            salary: heir.salary ?? 30000,
-            level: 1,
-            performance: 60,
-            yearsInRole: 1,
-            yearsTotal: 1,
-            partTime: false,
-            meta: {},
-          }
-        : null,
+    // The heir's NPC job title has no real career ladder behind it, so carrying it over made an
+    // unpromotable placeholder job. The heir starts between jobs and can apply for a real one.
+    career: null,
     retired: false,
     pension: 0,
     prison: null,
@@ -343,5 +331,7 @@ export function continueAsHeir(old: GameState, heirId: string): GameState {
   });
   if (heirShare > 0) s.log[0].entries.push({ text: `I inherited $${Math.round(heirShare).toLocaleString("en-US")}.`, tone: "good", money: Math.round(heirShare) });
   if (s.assets.length) s.log[0].entries.push({ text: `I also inherited ${s.assets.length} ${s.assets.length === 1 ? "asset" : "assets"}.`, tone: "good" });
+  if (heir.jobTitle && heir.age >= 18 && heir.salary)
+    s.log[0].entries.push({ text: `I left my job as ${/^[aeiou]/i.test(heir.jobTitle) ? "an" : "a"} ${heir.jobTitle.toLowerCase()} to sort out the estate. Time to find something new.`, tone: "neutral" });
   return s;
 }
